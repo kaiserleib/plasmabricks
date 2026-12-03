@@ -119,6 +119,8 @@ level bot      clear%  t.med  t.max last3  lives  score   star   2*%   3*%  comb
 4-5   sloppy      100    191    242     0    1.0   7360   7550    40     0     16   191      0    0
 ```
 
+`npm run test:sim` (5.5 minutes) passes on the final code: the jetter clears each of the 20 levels inside 480 s with no ball ever inside a brick, a collider or a wall, and one continuous run from 1-1 ends in victory with score and lives carried through.
+
 Against the targets:
 - **Jetter clears ≥ 80% of seeds on every level: met.** 100% everywhere except 4-3 (88%, one of eight seeds ran into the 600 s cap with bricks left in a steel pocket) and 4-4 (80%, one game over).
 - **Median clear time 60–180 s: mostly met for the tracker, not for the jetter.** Tracker medians are 83–207 s; over 180 s are 1-4 (188), 2-1 (207), 4-1 (196) and 4-4 (201). Jetter medians run to 250 s (1-4, 2-3, 4-4): the bot's jet sends the ball straight back up the column it came down, which keeps the combo but clears slowly. Before this ticket the same levels took 130–430 s and several never finished. Not tuned further: the remaining lever is fewer bricks, and I stopped at four layouts.
