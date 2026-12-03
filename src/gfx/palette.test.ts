@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isSnesColor, mix, OUTLINE, RAMPS, snes } from './palette';
+import { BRICKS } from '../content/bricks';
+import { BRICK_RAMPS, isSnesColor, mix, NEON, OUTLINE, RAMPS, snes, UI } from './palette';
 
 describe('snes()', () => {
   it('rounds each channel to the nearest multiple of 8', () => {
@@ -33,6 +34,53 @@ describe('palette', () => {
       }
     }
     expect(n).toBeGreaterThan(50);
+  });
+
+  it('has the art-direction neons, quantized', () => {
+    expect(NEON.pink).toBe(snes('#ff2a9d'));
+    expect(NEON.cyan).toBe(snes('#2de2e6'));
+    expect(RAMPS.VOID!.void).toBe(snes('#0d0221'));
+    expect(RAMPS.CHROME!.hot).toBe(snes('#f0f4ff'));
+  });
+
+  it('material ramps get brighter from outline to hot', () => {
+    const luma = (hex: string) => {
+      const n = parseInt(hex.slice(1), 16);
+      return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+    };
+    for (const [name, r] of Object.entries(RAMPS)) {
+      if (!('outline' in r && 'hot' in r)) continue;
+      const steps = [r.outline, r.dark, r.base, r.light, r.hot].map((c) => luma(c as string));
+      for (let i = 1; i < steps.length; i++) {
+        expect(steps[i], `${name} step ${i}`).toBeGreaterThan(steps[i - 1] as number);
+      }
+    }
+  });
+
+  it('every brick has a ramp', () => {
+    for (const b of BRICKS) if (b) expect(BRICK_RAMPS[b.id], b.id).toBeDefined();
+  });
+
+  it('keeps the UI keys the font, windows and bars read', () => {
+    for (const k of [
+      'windowTop',
+      'windowBottom',
+      'border',
+      'borderOuter',
+      'borderShade',
+      'text',
+      'textDim',
+      'textGold',
+      'textDebug',
+      'cursor',
+      'barBack',
+      'barFill',
+      'barHigh',
+      'barWarn',
+      'shadow',
+    ]) {
+      expect(UI, k).toHaveProperty(k);
+    }
   });
 
   it('outline is dark but not pure black', () => {

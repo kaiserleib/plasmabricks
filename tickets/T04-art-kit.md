@@ -1,5 +1,5 @@
 # T04 — Neon art kit: palette and sprites
-Status: todo
+Status: done
 Wave: 1 · Depends on: T00 · Blocks: T10–T14
 
 ## Goal
@@ -20,12 +20,18 @@ Every sprite in art-direction.md's sprite list (except the four `core_*`), in a 
 - A Vitest test asserts every contract id exists with the right frame size and count.
 
 ## Acceptance criteria
-- [ ] All listed sprites exist; test proves ids, sizes, frames
-- [ ] Palette is vaporwave; nothing shmup-named remains exported unless something still imports it
-- [ ] Gallery shows everything; you looked at it (run the dev server and screenshot or inspect) and it looks good
-- [ ] build, test, lint pass; committed
+- [x] All listed sprites exist; test proves ids, sizes, frames
+- [x] Palette is vaporwave; nothing shmup-named remains exported unless something still imports it
+- [x] Gallery shows everything; you looked at it (run the dev server and screenshot or inspect) and it looks good
+- [x] build, test, lint pass; committed
 
 ## Out of scope
 Core (boss) sprites (T17), backgrounds and plasma (T03), the title logo (T16).
 
 ## Contract changes
+None to the CONTRACT files. Notes for later tickets:
+
+- `src/gfx/palette.ts`: all shmup ramps removed (nothing imported them). New exports: `PINK ORANGE YELLOW MINT CYAN VIOLET MAGENTA BLUE CHROME STEEL OBSIDIAN` (all `NeonRamp`: `outline dark base light hot`), `VOID`, `SUNSET`, `NEON` (flat base colors), `BRICK_RAMPS` (brick id → ramp, for shards), type `NeonRamp`. `UI` keeps every old key and adds `textPink`, `textCyan`, `select`.
+- `device_vent` is defined with `rotations: 16`, so `r.sprite('device_vent', x, y, { rot })` works; it is crispest at the four cardinal directions.
+- `src/art/grid.ts` has `over()`, `paint()` and `rampPal()` for composing grids (T17 may reuse them for cores).
+- The coordinator still needs to add `import './art';` to `src/main.ts` (outside this ticket's Owns paths).
