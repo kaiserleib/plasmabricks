@@ -21,6 +21,8 @@ export interface ResultsData {
   runScore: number;
   /** The last level of the campaign: the overlay becomes the victory screen. */
   victory: boolean;
+  /** The last level of the web demo: no NEXT, and a line about the full game. */
+  demoEnd: boolean;
   /** Stars held across the campaign after this clear, and the most there are. */
   totalStars: number;
   maxStars: number;

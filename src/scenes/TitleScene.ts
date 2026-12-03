@@ -9,6 +9,7 @@ import {
   GAME_VERSION,
   logoCanvases,
   MenuScene,
+  playableCount,
   playTarget,
   sfx,
   TitlePlasma,
@@ -69,7 +70,7 @@ export class TitleScene extends MenuScene {
     }
     this.leaving = true;
     if (it.id === 'play') {
-      const levelIndex = playTarget(getSave().progress.unlocked, campaign().length);
+      const levelIndex = playTarget(getSave().progress.unlocked, playableCount());
       this.later(() => flow.launch({ levelIndex }));
     } else {
       this.later(() => flow.levels());
@@ -103,7 +104,7 @@ export class TitleScene extends MenuScene {
     }
     const last = this.menu.items[this.menu.items.length - 1];
     if (last) {
-      const next = levels[playTarget(save.progress.unlocked, levels.length)];
+      const next = levels[playTarget(save.progress.unlocked, playableCount(levels))];
       const y = last.y + last.h + 14;
       if (next) {
         r.text(`NEXT UP  ${next.id} ${next.name}`.toUpperCase(), cw / 2, y, {

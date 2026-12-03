@@ -27,6 +27,9 @@ jobs:
       - run: npm run lint
       - run: npm run test
       - run: npm run build
+        env:
+          # The public web build is the zone 1 demo; the apps are the full game.
+          VITE_WEB_DEMO: 1
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

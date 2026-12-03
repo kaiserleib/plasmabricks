@@ -1,7 +1,9 @@
 // Flow decisions and level-select data as pure functions over the level list and the save.
 import { LEVELS, type LevelDef } from '../content/levels';
+import { flags } from '../debug/flags';
 import { BLUE, CYAN, MINT, ORANGE, PINK, VIOLET, type NeonRamp } from '../gfx/palette';
 import { createDefaultSave, type LevelRecord, type SaveData } from '../meta';
+import { isNativeRuntime } from '../platform/select';
 
 export interface ZoneInfo {
   name: string;
@@ -24,6 +26,29 @@ export function zoneInfo(zone: number): ZoneInfo {
 /** The campaign the menus show. */
 export function campaign(): readonly LevelDef[] {
   return LEVELS;
+}
+
+/** Shown wherever the web demo stops. */
+export const DEMO_LINE = 'FULL GAME ON IOS AND ANDROID';
+
+/**
+ * How many levels from the start of the campaign can be played: all of them, or only the
+ * first zone in the web demo. The native app is the full game whatever the build says.
+ */
+export function demoLevelCount(
+  levels: readonly LevelDef[],
+  demo: boolean,
+  native: boolean,
+): number {
+  if (!demo || native) return levels.length;
+  const zone = levels[0]?.zone;
+  const end = levels.findIndex((l) => l.zone !== zone);
+  return end < 0 ? levels.length : end;
+}
+
+/** `demoLevelCount` for this build and runtime. Menus pass it where a level count caps play. */
+export function playableCount(levels: readonly LevelDef[] = LEVELS): number {
+  return demoLevelCount(levels, flags.demo, isNativeRuntime());
 }
 
 export interface ZonePage {
