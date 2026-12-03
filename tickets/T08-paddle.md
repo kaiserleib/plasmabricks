@@ -1,5 +1,5 @@
 # T08 — Paddle and plasma emission
-Status: todo
+Status: done
 Wave: 2 · Depends on: T01 T02 · Blocks: T15, T18
 
 ## Goal
@@ -22,11 +22,19 @@ The paddle moves from `world.input` and breathes plasma into `world.fluid`. This
 Paddle follows stick and mouse and clamps at walls; energy drains, blocks emission at zero, recharges after the delay; overcharge doesn't drain; a full jet for 1 s produces upward fluid velocity above the paddle (sample `fluid.sampleV` < 0 some 40 px above) and intake produces downward flow there; `plasmaChanged` fires on start/stop.
 
 ## Acceptance criteria
-- [ ] Movement, energy, jet and intake as specified, with tests
-- [ ] Looked at in the browser (`npm run dev`, `?debug`): the jet makes visible swirling plasma
-- [ ] build, test, lint pass; committed
+- [x] Movement, energy, jet and intake as specified, with tests
+- [x] Looked at in the browser (`npm run dev`, `?debug`): the jet makes visible swirling plasma
+- [x] build, test, lint pass; committed
 
 ## Out of scope
 Ball bounce off the paddle (T09), HUD energy meter (T13).
 
 ## Contract changes
+None. Notes for later tickets:
+- All numbers are in `src/content/paddle.ts` (`PADDLE`).
+- Jet force is `accel × emit³` (accel 12000 px/s² per splat), not linear, so half throttle is gentle: measured 40 px above the nozzle after 1.5 s, emit 0.25 → ~15 px/s, 0.5 → ~230, 0.75 → ~355, 1 → ~520. Full intake pulls ~280 px/s downward at the same point.
+- The jet sways on two slow sines of `world.time` (`flutter`), which is what sheds the eddies. It is deterministic and uses no RNG.
+- After the reserve runs dry the nozzle stays shut until the throttle is released or the reserve is back to `resumeAt` (0.2), so a held throttle fires in bursts. `energyEmpty` fires once per run-dry.
+- The reserve refills on `levelStarted`.
+- `paddle.vx` is the distance actually travelled / dt (0 against a wall, up to 900 in mouse mode).
+- The 8 px sprite is drawn 1 px above `PADDLE_Y` so its 6 px body covers the hitbox and the 2 px nozzle strip sits above it.
