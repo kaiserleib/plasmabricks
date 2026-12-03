@@ -1,0 +1,49 @@
+# Mobile: Capacitor shells and store release
+
+The same `dist/` runs in a browser tab, as an installed PWA and inside the Capacitor shells for iOS and Android. Platform services sit behind `src/platform/platform.ts`; `main.ts` awaits `selectPlatform()` and only then loads the Capacitor code. The setup mirrors `../captain-blastroid/docs/mobile.md`, which has the long-form notes (LAN testing, PWA, save durability, device QA).
+
+## What ships where
+
+| Build | Content | Price |
+|---|---|---|
+| iOS and Android apps | The full game: 20 levels | Paid up front, USD 2.99. No in-app purchases, no ads |
+| Web (GitHub Pages) | Zone 1 demo: levels 1-1 to 1-5. Later zones read "FULL GAME ON IOS AND ANDROID" | Free |
+
+The demo is a build flag: `.github/workflows/pages.yml` sets `VITE_WEB_DEMO=1`. Release builds don't set it, and the native shell ignores it anyway (`demoLevelCount` in `src/ui/campaign.ts`). `?demo` previews it in dev.
+
+The game collects nothing and makes no network requests. The privacy policy is `public/privacy.html`, linked from Settings → PRIVACY POLICY.
+
+## Native projects
+
+`capacitor.config.ts`: `appId: com.comedy302.plasmabricks` (302 Comedy LLC, Apple team `V9498DP3CU`; permanent once a build is uploaded), `webDir: dist`, system bars hidden, insets handled in CSS.
+
+`ios/` and `android/` are committed. Phones are portrait-only (Info.plist / AndroidManifest); iPad rotates freely and the game letterboxes itself. iOS uses Swift Package Manager.
+
+```sh
+npm run build && npx cap sync          # copy dist/ + plugin config into both projects
+npx cap run ios | android
+CAP_ASSETS=1 npm run build             # re-render every launcher icon and splash from the sprites
+```
+
+`@capgo/native-purchases` is installed and wrapped (`Platform.store`) but nothing in the game calls it: the app is sold up front. It is there for a later paid pack, as in the sibling.
+
+Toolchain on the dev Mac: Android SDK at `/opt/homebrew/share/android-commandlinetools`, and Capacitor 8 needs JDK 21+ (`brew --prefix openjdk`); `tools/release/android.sh` sets `JAVA_HOME` itself, and `android/local.properties` holds `sdk.dir`.
+
+## Store release
+
+**Builds**
+- Android: `tools/release/android.sh` → `android/app/build/outputs/bundle/release/app-release.aab`, signed with the upload key at `~/keystores/plasmabricks-upload.jks`. Its passwords are in `android/local.properties` (gitignored) as `RELEASE_*`. **Back up both.** Play App Signing holds the real signing key, so a lost upload key can be reset.
+- iOS: `set -a; . ./.env.local; set +a; tools/release/ios.sh` archives, signs and uploads to App Store Connect with the API key in `~/.appstoreconnect/private_keys` (`--no-upload` stops after the export). The app record has to exist first.
+- Bump `versionCode` (Android) and `CURRENT_PROJECT_VERSION` (iOS) for every upload.
+
+**Listing:** copy, category, rating answers and review notes are in `store/listing.md`.
+- `node tools/release/screenshots.mjs` (against `npx vite --port 5134`) regenerates `store/screenshots/` for both stores; `node tools/release/feature-graphic.mjs` composes the Play feature graphic.
+- `node tools/release/asc-listing.mjs` fills the App Store listing; `node tools/release/asc-screenshot-set.mjs ios APP_IPHONE_67` and `… ipad APP_IPAD_PRO_3GEN_129` upload the screenshots. Neither submits anything.
+
+**Free download codes**
+- App Store: App Store Connect → the app → Promo Codes. 100 codes per version, available once the version is approved; each is redeemed in the App Store and is good for 28 days.
+- Play: Play Console → Monetize → Promo codes. Up to 500 per quarter for a paid app, available once the app is published.
+
+**Accounts**
+- Play Console is the 302 Comedy organization account (Chrome profile signed in as the 302 Comedy address). Selling a paid app needs a merchant (payments) profile on it.
+- App Store Connect is under the personal Apple ID (the other Chrome profile). Selling a paid app needs the Paid Apps agreement, with tax and banking, to be active.
