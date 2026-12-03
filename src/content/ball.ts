@@ -1,0 +1,64 @@
+/** Tunables for the ball (src/game/ball). The speed band itself is in TUNING. */
+export const BALL = {
+  /** Base speed when no level is loaded, px/s. */
+  defaultSpeed: 150,
+  /** `effects.slow` scales the base speed by this. */
+  slowFactor: 0.7,
+
+  /** 1/s: how fast the ball's velocity is pulled toward the plasma's. */
+  drag: 2.2,
+  /**
+   * Flow speed, px/s, at and above which the full drag law `v += (flow - v) * drag * dt`
+   * applies. In slower plasma the `- v` part is scaled down in proportion, so calm
+   * plasma leaves the ball at its base speed.
+   */
+  gripFlow: 120,
+  /** 1/s: how fast the speed relaxes back to the base speed. */
+  relax: 0.8,
+
+  /** 1/s: share of the ball's velocity pushed into the plasma (0.06 per tick at 60 Hz). */
+  stir: 3.6,
+  stirRadius: 6,
+  /** White dye left behind, per second, and its splat radius. */
+  trailDye: 1.5,
+  trailDyeRadius: 5,
+
+  /** Jet strength that serves a stuck ball. */
+  serveEmit: 0.3,
+  /** Degrees from vertical at the paddle's edge (center = straight up). */
+  edgeAngle: 65,
+  /** Share of the paddle's velocity added to a bounce or serve. */
+  paddleVxShare: 0.25,
+  /** A serve is never flatter than this many degrees from horizontal. */
+  minAngle: 30,
+  /** Same for a paddle bounce (the edge angle alone is 25), however fast the paddle moves. */
+  minBounceAngle: 15,
+  /** Degrees: a dead-center serve from a still paddle leans this far, side picked by the rng. */
+  serveLean: 8,
+  /** px the ball's underside may already be below the paddle top and still bounce. */
+  paddleGrace: 2,
+
+  /** Anti-stall: |vy| under `stallVy` px/s for `stallTime` s gets a vertical kick. */
+  stallVy: 25,
+  stallTime: 1.5,
+  /** The kick, as a share of the base speed. */
+  stallKick: 0.5,
+  /** Balls above this y are kicked down toward the paddle, others up. */
+  stallMidY: 200,
+
+  /** Farthest a ball travels per collision sub-step, as a share of its radius (must be ≤ 1). */
+  subStep: 0.8,
+  /** Sub-steps per tick are capped here; a ball kicked absurdly fast just covers less ground. */
+  maxSubSteps: 24,
+  /** px a resolved ball is left clear of the surface it hit. */
+  skin: 0.01,
+  /** The barrier floor sits this far above the bottom edge. */
+  barrierInset: 6,
+
+  /** Draw: positions in the trail, ticks between them, alpha of the newest. */
+  trailLength: 4,
+  trailEvery: 2,
+  trailAlpha: 0.4,
+  /** Seconds per `ball_fire` frame. */
+  fireFrameTime: 0.08,
+} as const;
