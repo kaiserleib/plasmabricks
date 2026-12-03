@@ -7,6 +7,7 @@ import { SceneManager } from './engine/scene';
 import { CanvasRenderer } from './gfx/canvasRenderer';
 import { platform, requestPersistentStorage } from './platform';
 import { selectPlatform } from './platform/select';
+import { setHudViewport } from './game/hud';
 import { setHitstopSink } from './gfx/fx';
 import { attachInput, input } from './input';
 import { BootScene } from './scenes/BootScene';
@@ -19,6 +20,7 @@ const display = new Display(canvas, flags.h);
 const renderer = new CanvasRenderer(display.ctx);
 display.onResize((l) => {
   renderer.offsetY = l.playfieldOffsetY;
+  setHudViewport(l);
 });
 
 const scenes = new SceneManager();
