@@ -38,11 +38,16 @@ Toolchain on the dev Mac: Android SDK at `/opt/homebrew/share/android-commandlin
 
 **Listing:** copy, category, rating answers and review notes are in `store/listing.md`.
 - `node tools/release/screenshots.mjs` (against `npx vite --port 5134`) regenerates `store/screenshots/` for both stores; `node tools/release/feature-graphic.mjs` composes the Play feature graphic.
-- `node tools/release/asc-listing.mjs` fills the App Store listing; `node tools/release/asc-screenshot-set.mjs ios APP_IPHONE_67` and `… ipad APP_IPAD_PRO_3GEN_129` upload the screenshots. Neither submits anything.
+- `node tools/release/asc-listing.mjs` fills the App Store listing; `node tools/release/asc-screenshot-set.mjs ios APP_IPHONE_67` and `… ipad APP_IPAD_PRO_3GEN_129` upload the screenshots. `node tools/release/asc-price.mjs 2.99` sets the price and turns on every territory. None of them submits anything.
 
 **Free download codes**
 - App Store: App Store Connect → the app → Promo Codes. 100 codes per version, available once the version is approved; each is redeemed in the App Store and is good for 28 days.
 - Play: Play Console → Monetize → Promo codes. Up to 500 per quarter for a paid app, available once the app is published.
+
+**Where it isn't sold**
+- App Store: every territory except China mainland (new apps there need a security assessment and an AIGC filing first).
+- Play: 173 countries. A paid app can't target "Rest of World", China, Cuba, Iran or Sudan.
+- Play's store images are declared as AI-generated (the art is drawn in code by Claude).
 
 **Accounts**
 - Play Console is the 302 Comedy organization account (Chrome profile signed in as the 302 Comedy address). Selling a paid app needs a merchant (payments) profile on it.
