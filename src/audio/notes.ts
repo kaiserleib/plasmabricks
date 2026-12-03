@@ -24,27 +24,74 @@ function tokens(src: string): string[] {
   return src.split(/[\s|]+/).filter((t) => t.length > 0);
 }
 
+/** Note suffixes: `!` accents the note, `~` slides into it from the previous one (303-style). */
+export const FLAG_ACCENT = 1;
+export const FLAG_SLIDE = 2;
+const FLAG_RE = /[!~]+$/;
+
 /**
  * Parses a melodic step string, one token per step: a note (`C4`, `F#5`,
- * `Bb3`), `.` for a rest, or `-` to hold the previous note.
+ * `Bb3`), `.` for a rest, or `-` to hold the previous note. A note may carry
+ * `!` (accent) and/or `~` (slide) suffixes; read those with `parseNoteFlags`.
  */
 export function parseNotes(src: string): number[] {
   return tokens(src).map((t) => {
     if (t === '.') return REST;
     if (t === '-') return TIE;
-    const midi = noteToMidi(t);
+    const midi = noteToMidi(t.replace(FLAG_RE, ''));
     if (Number.isNaN(midi)) throw new Error(`bad note token "${t}"`);
     return midi;
   });
 }
 
-export const DRUMS = { k: 0, s: 1, h: 2, o: 3, c: 4, t: 5 } as const;
+/** Accent/slide flags per step (0 for rests, ties and plain notes), parallel to `parseNotes`. */
+export function parseNoteFlags(src: string): number[] {
+  return tokens(src).map((t) => {
+    const m = FLAG_RE.exec(t);
+    if (!m || t.length === m[0].length) return 0;
+    return (m[0].includes('!') ? FLAG_ACCENT : 0) | (m[0].includes('~') ? FLAG_SLIDE : 0);
+  });
+}
+
+/**
+ * Parses a chord step string: each token is a name from `names` (the song's
+ * chord table), `.` or `-`. Returns the chord's index in `names`.
+ */
+export function parseChords(src: string, names: readonly string[]): number[] {
+  return tokens(src).map((t) => {
+    if (t === '.') return REST;
+    if (t === '-') return TIE;
+    const i = names.indexOf(t);
+    if (i < 0) throw new Error(`unknown chord "${t}"`);
+    return i;
+  });
+}
+
+// k s h o c t are the chip kit. The house kit follows: K kick, p clap, x ghost
+// hat, H closed hat, O open hat, r rim, u two-bar noise uplift, d duck only (a
+// silent kick, so pads keep pumping through a breakdown).
+export const DRUMS = {
+  k: 0,
+  s: 1,
+  h: 2,
+  o: 3,
+  c: 4,
+  t: 5,
+  K: 6,
+  p: 7,
+  x: 8,
+  H: 9,
+  O: 10,
+  r: 11,
+  u: 12,
+  d: 13,
+} as const;
 export type DrumKey = keyof typeof DRUMS;
 export type DrumCode = (typeof DRUMS)[DrumKey];
 
 /**
  * Parses a drum step string: `k` kick, `s` snare, `h` closed hat, `o` open
- * hat, `c` crash, `t` tom, `.` rest.
+ * hat, `c` crash, `t` tom, `.` rest, plus the house kit (see `DRUMS`).
  */
 export function parseDrums(src: string): number[] {
   return tokens(src).map((t) => {

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plasmabricks — Music</title>
+    <style>
+      body {
+        margin: 16px;
+        background: #100818;
+        color: #f8f8f8;
+        font:
+          14px/1.4 ui-monospace,
+          monospace;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+      h2 {
+        margin: 20px 0 8px;
+        font-size: 15px;
+        color: #f8d850;
+      }
+      button {
+        font: inherit;
+        min-height: 44px;
+        padding: 8px 12px;
+        background: #283058;
+        color: #f8f8f8;
+        border: 1px solid #5068a8;
+        border-radius: 4px;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button.on {
+        background: #4060d0;
+        border-color: #f8f8f8;
+      }
+      label {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: 4px 0;
+      }
+      input[type='range'] {
+        width: 180px;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      td,
+      th {
+        padding: 4px 10px 4px 0;
+        text-align: left;
+        vertical-align: middle;
+        white-space: nowrap;
+      }
+      th {
+        color: #a0a8c0;
+        font-weight: normal;
+      }
+      .dim {
+        color: #a0a8c0;
+      }
+      #pos {
+        color: #78f8c8;
+        min-height: 3.2em;
+        white-space: pre;
+      }
+      #order span {
+        display: inline-block;
+        padding: 2px 6px;
+        margin: 0 2px 2px 0;
+        border: 1px solid #302848;
+      }
+      #order span.now {
+        background: #4060d0;
+        border-color: #f8f8f8;
+      }
+      #order span.loop {
+        border-left: 3px solid #f8d850;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Plasmabricks — Music</h1>
+    <p class="dim">Tap a song to play it. The yellow edge marks the loop point.</p>
+    <div id="pos"></div>
+    <div id="order"></div>
+    <main id="music"></main>
+    <script type="module" src="./music.ts"></script>
+  </body>
+</html>
