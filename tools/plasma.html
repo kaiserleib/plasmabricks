@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plasmabricks — Plasma and backgrounds</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #100818;
+        color: #f8f8f8;
+        font:
+          13px/1.4 ui-monospace,
+          monospace;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+      #toolbar {
+        margin-bottom: 8px;
+        line-height: 2.2;
+      }
+      button {
+        font: inherit;
+        color: #f8f8f8;
+        background: #283058;
+        border: 1px solid #5068a8;
+        padding: 4px 10px;
+        margin-right: 4px;
+        cursor: pointer;
+      }
+      button.active {
+        background: #d02890;
+        border-color: #f8f8f8;
+      }
+      canvas {
+        image-rendering: pixelated;
+        display: block;
+        border: 1px solid #302848;
+      }
+      #stats {
+        margin: 8px 0;
+        color: #a0a8c0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Plasma and backgrounds</h1>
+    <div id="toolbar"></div>
+    <canvas id="view"></canvas>
+    <div id="stats"></div>
+    <p>
+      The dye here is a fake field, not the solver. URL flags: <code>?theme=zone2</code>,
+      <code>?q=low</code>, <code>?plasma=0</code>, <code>?bricks=1</code>, <code>?h=520</code>,
+      <code>?zoom=1</code>, <code>?warm=12</code>.
+    </p>
+    <script type="module" src="./plasma.ts"></script>
+  </body>
+</html>
