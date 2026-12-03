@@ -1,5 +1,5 @@
 # T03 — Plasma renderer and zone backgrounds
-Status: todo
+Status: done
 Wave: 1 · Depends on: T00 · Blocks: T18
 
 ## Goal
@@ -26,12 +26,15 @@ Make the plasma gorgeous and give each zone a backdrop. See art-direction.md "Pl
 - Dim: nothing brighter than ~35% so the plasma and bricks own the screen. Fill the HUD bands too (the logical canvas can be up to 520 tall; `r.height` tells you).
 
 ## Acceptance criteria
-- [ ] Plasma layer draws the dye field smoothly with glow; no allocations per frame
-- [ ] Five backgrounds, visibly different, in the vaporwave palette
-- [ ] `tools/plasma.html` shows plasma over each background with a theme switcher and a quality toggle
-- [ ] build, test, lint pass; committed
+- [x] Plasma layer draws the dye field smoothly with glow; no allocations per frame
+- [x] Five backgrounds, visibly different, in the vaporwave palette
+- [x] `tools/plasma.html` shows plasma over each background with a theme switcher and a quality toggle
+- [x] build, test, lint pass; committed
 
 ## Out of scope
 The solver (T02). Sprites (T04).
 
 ## Contract changes
+None. Nothing outside the Owns paths was touched.
+
+Exports added for other tickets: `drawPlasma(r, fluid)`, `setPlasmaQuality(q)`, `getPlasmaQuality()`, `shadePlasma(fluid, out)` from `src/gfx/plasma`; `drawBackground(r, themeId, t)`, `THEME_IDS`, `resolveThemeId(id)`, `ThemeId` from `src/backgrounds`.
