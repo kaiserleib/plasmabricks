@@ -148,6 +148,7 @@ describe('serve', () => {
   it('a stuck ball rides the paddle', () => {
     const w = setup();
     w.phase = 'serve';
+    w.phase = 'serve';
     const b = spawnStuckBall(w)!;
     b.stuckDx = 5;
     w.paddle.x = 60;
@@ -166,6 +167,7 @@ describe('serve', () => {
     w.phase = 'serve';
     const served = log(w, 'ballServed');
     const sounds = sfx(w);
+    w.phase = 'serve';
     const b = spawnStuckBall(w)!;
     tick(w);
     expect(served).toHaveLength(0);
@@ -185,6 +187,7 @@ describe('serve', () => {
 
   it('a jet serves too, a weak one does not', () => {
     const w = setup();
+    w.phase = 'serve';
     const b = spawnStuckBall(w)!;
     w.input.emit = 0.2;
     tick(w);
@@ -196,6 +199,7 @@ describe('serve', () => {
 
   it('the angle follows the offset and paddle velocity, never flatter than 30 degrees', () => {
     const w = setup();
+    w.phase = 'serve';
     const b = spawnStuckBall(w)!;
     b.stuckDx = w.paddle.w / 4;
     w.input.launch = true;
@@ -215,6 +219,7 @@ describe('serve', () => {
   it('serves slower while slow is on', () => {
     const w = setup();
     w.run.effects.slow = 5;
+    w.phase = 'serve';
     const b = spawnStuckBall(w)!;
     w.input.launch = true;
     tick(w);
@@ -354,6 +359,25 @@ describe('paddle', () => {
     expect(b.stuck).toBe(false);
     expect(served).toHaveLength(1);
     expect(b.vx).toBeGreaterThan(0);
+  });
+
+  it('a caught ball is let go when the catch effect ends, but a serve waits for the player', () => {
+    const w = setup();
+    w.run.effects.catch = 10;
+    const b = drop(w, 0);
+    expect(b.stuck).toBe(true);
+    run(w, 1);
+    expect(b.stuck).toBe(true);
+    w.run.effects.catch = 0;
+    tick(w);
+    expect(b.stuck).toBe(false);
+    expect(b.vy).toBeLessThan(0);
+
+    const w2 = setup();
+    w2.phase = 'serve';
+    const waiting = spawnStuckBall(w2)!;
+    run(w2, 3);
+    expect(waiting.stuck).toBe(true);
   });
 });
 
@@ -847,6 +871,7 @@ describe('bookkeeping', () => {
   it('draws without a sprite and with a trail', () => {
     const w = setup();
     spawnBall(w, 120, 300, 0, -150);
+    w.phase = 'serve';
     spawnStuckBall(w);
     run(w, 0.2);
     const calls: string[] = [];

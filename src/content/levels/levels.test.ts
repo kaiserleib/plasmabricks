@@ -118,9 +118,9 @@ describe('campaign', () => {
     }
   });
 
-  it('ramps difficulty: ball speed 150 → 215, capsule rate 0.14 → 0.09', () => {
-    expect(LEVELS[0]!.ballSpeed).toBe(150);
-    expect(LEVELS.at(-1)!.ballSpeed).toBe(215);
+  it('ramps difficulty: ball speed 175 → 232, capsule rate 0.14 → 0.09', () => {
+    expect(LEVELS[0]!.ballSpeed).toBe(175);
+    expect(LEVELS.at(-1)!.ballSpeed).toBe(232);
     for (let i = 1; i < LEVELS.length; i++)
       expect(LEVELS[i]!.ballSpeed, LEVELS[i]!.id).toBeGreaterThan(LEVELS[i - 1]!.ballSpeed);
     expect(LEVELS[0]!.capsuleRate).toBe(0.14);

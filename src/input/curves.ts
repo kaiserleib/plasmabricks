@@ -10,11 +10,16 @@ export const STICK_EMIT_DEADZONE = 0.18;
  */
 export const STICK_SATURATION = 0.8;
 
-/** Mouse plasma throttle, playfield px (design.md, "Screen and controls"). */
-export const MOUSE_NEUTRAL_Y = 300;
-export const MOUSE_DEAD_BAND = 12;
-export const MOUSE_FULL_JET_Y = 180;
-export const MOUSE_FULL_INTAKE_Y = 380;
+/**
+ * Mouse plasma throttle, playfield px (design.md, "Screen and controls"). The band
+ * between the two start lines is neutral: it covers where a pointer rests while
+ * tracking the ball, down to the paddle (y 372), so nothing fires by accident.
+ * Pushing the pointer up the field jets; dropping it below the paddle pulls.
+ */
+export const MOUSE_JET_Y = 270;
+export const MOUSE_FULL_JET_Y = 170;
+export const MOUSE_INTAKE_Y = 362;
+export const MOUSE_FULL_INTAKE_Y = 394;
 
 /** Deflection (fraction of the radius, signed) -> -1..1 with the deadzone rescaled out. */
 export function axis(v: number, deadzone: number): number {
@@ -40,10 +45,10 @@ export function stickEmit(ny: number): number {
   return t < 0 ? -s : s;
 }
 
-/** Pointer playfield y -> `emit`: jet above the neutral line, intake below. */
+/** Pointer playfield y -> `emit`: jet above the neutral band, intake below it. */
 export function mouseEmit(y: number): number {
-  const up = MOUSE_NEUTRAL_Y - MOUSE_DEAD_BAND;
-  const down = MOUSE_NEUTRAL_Y + MOUSE_DEAD_BAND;
+  const up = MOUSE_JET_Y;
+  const down = MOUSE_INTAKE_Y;
   if (y < up) return clamp((up - y) / (up - MOUSE_FULL_JET_Y), 0, 1);
   if (y > down) return -clamp((y - down) / (MOUSE_FULL_INTAKE_Y - down), 0, 1);
   return 0;

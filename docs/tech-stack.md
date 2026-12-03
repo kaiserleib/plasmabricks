@@ -20,7 +20,21 @@ ln -s /Users/kaiser/git/plasmabricks/node_modules node_modules
 
 Commands: `npm run dev`, `npm run build` (tsc + vite), `npm run test`, `npm run lint`, `npm run format`, `npm run e2e`.
 
-URL flags (dev only): `?debug` (hitboxes), `?mute`, `?seed=XXXX`, `?h=480` (force logical height), `?boot`.
+Balance tools: `npm run balance` prints the bot report (see `tests/sim/`; `RUNS`, `BOTS`, `LEVEL`, `ZONE` env vars narrow it), `npm run probe` prints what the jet and intake do to a falling ball.
+
+URL flags (dev builds only, except `?seed`):
+
+| Flag | Effect |
+|---|---|
+| `?level=N` | Start straight in campaign level N (1-based, 1–20) |
+| `?save=fresh` / `?save=all` | Use a throwaway in-memory save: a new player, or everything unlocked with three stars. The stored save is untouched |
+| `?seed=XXXX` | Seed for the run's RNG (works in production builds too) |
+| `?debug` | Draw hitboxes (bricks, paddle, balls, capsules, colliders) |
+| `?mute` | Start with audio muted |
+| `?h=480` | Force the logical buffer height (HUD layout checks; below 440 the HUD overlays the playfield) |
+| `?boot` | Show the scaffold boot screen instead of the title |
+
+Dev hooks on `window.__scene` (dev builds): `name()` (top scene), `depth()`, `items()` (menu items with `cssX`/`cssY` click centres), `world()` (the running world), `flow`.
 
 ## Mobile requirements (from day one)
 

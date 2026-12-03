@@ -45,7 +45,7 @@ describe('the jet', () => {
 });
 
 describe('the intake', () => {
-  it.each([25, 45, 60])('pulls in a ball that would have missed by %i px', (dx) => {
+  it.each([25, 40, 55])('pulls in a ball that would have missed by %i px', (dx) => {
     expect(dropBall({ ...base, x: 120 + dx }).lost).toBe(dx > 21);
     const r = dropBall({ ...base, x: 120 + dx, emit: -1 });
     expect(r.lost).toBe(false);

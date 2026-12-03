@@ -15,7 +15,7 @@ Inspirations: the fluid-driven ball of the lost freeware game Plasma Pong, and t
 
 - Portrait, 240×400 logical px playfield, HUD in bands above/below when the screen is tall (same display rules as Captain Blastroid).
 - **Touch:** floating stick, appears where the thumb lands. Stick x → paddle velocity. Stick y → plasma: up = **jet** (blow plasma upward from the paddle), down = **intake** (pull plasma, and the ball, toward the paddle). Deflection = strength. A quick tap serves the ball.
-- **Mouse:** paddle follows the pointer's x. Pointer y relative to a neutral line (y = 300 playfield px) sets the plasma: above the line jets, harder the higher; below it intakes. Click serves. Holding the mouse button doubles as full jet for players who don't want to aim with y.
+- **Mouse:** paddle follows the pointer's x. Pointer y sets the plasma: above y = 270 playfield px it jets, harder the higher (full at 170); below the paddle line (y > 362) it intakes. The band in between, where a pointer rests while tracking the ball, is neutral. Click serves. Holding the mouse button doubles as full jet for players who don't want to aim with y.
 - **Keys:** ←/→ or A/D move; ↑/W jet, ↓/S intake; Space/Enter serves; Esc/P pauses.
 - A served ball also launches on the first jet.
 

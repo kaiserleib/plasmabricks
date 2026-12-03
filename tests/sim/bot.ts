@@ -26,7 +26,7 @@ interface Skill {
 const SKILLS: Record<BotId, Skill> = {
   tracker: { delay: 0, aimError: 0, plasma: false },
   jetter: { delay: 0, aimError: 0, plasma: true },
-  sloppy: { delay: 14, aimError: 13, plasma: false },
+  sloppy: { delay: 12, aimError: 7, plasma: false },
 };
 
 /** Where a ball moving in a straight line crosses `y`, folded off the side walls. */

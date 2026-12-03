@@ -126,7 +126,7 @@ describe('mouse', () => {
     expect(intent.targetX).toBe(240);
   });
 
-  it('emit follows pointer y around the neutral line at 300', () => {
+  it('emit follows pointer y above and below the neutral band', () => {
     const { im, intent } = make();
     const at = (y: number): number => {
       im.handlePointer('move', 1, 'mouse', 200, cy(y));
@@ -134,26 +134,26 @@ describe('mouse', () => {
       return intent.emit;
     };
     expect(at(300)).toBe(0);
-    expect(at(289)).toBe(0);
-    expect(at(311)).toBe(0);
-    expect(at(234)).toBeCloseTo(0.5);
-    expect(at(180)).toBe(1);
+    expect(at(271)).toBe(0);
+    expect(at(361)).toBe(0);
+    expect(at(220)).toBeCloseTo(0.5);
+    expect(at(170)).toBe(1);
     expect(at(40)).toBe(1);
-    expect(at(346)).toBeCloseTo(-0.5);
-    expect(at(380)).toBe(-1);
+    expect(at(378)).toBeCloseTo(-0.5);
+    expect(at(394)).toBe(-1);
     expect(at(399)).toBe(-1);
   });
 
   it('a click launches once and holding the button is a full jet', () => {
     const { im } = make();
     const w = createWorld();
-    // Below the neutral line: intake until the button goes down.
-    im.handlePointer('move', 1, 'mouse', 200, cy(380));
+    // Below the neutral band: intake until the button goes down.
+    im.handlePointer('move', 1, 'mouse', 200, cy(396));
     expect(tick(im, w)).toMatchObject({ emit: -1, launch: false });
-    expect(im.handlePointer('down', 1, 'mouse', 200, cy(380))).toBe(true);
+    expect(im.handlePointer('down', 1, 'mouse', 200, cy(396))).toBe(true);
     expect(tick(im, w)).toMatchObject({ emit: 1, launch: true });
     expect(tick(im, w)).toMatchObject({ emit: 1, launch: false });
-    im.handlePointer('up', 1, 'mouse', 200, cy(380));
+    im.handlePointer('up', 1, 'mouse', 200, cy(396));
     expect(tick(im, w)).toMatchObject({ emit: -1, launch: false, targetX: 100 });
   });
 

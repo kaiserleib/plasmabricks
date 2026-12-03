@@ -1,4 +1,5 @@
 import { BALL } from '../../content/ball';
+import { BRICKS } from '../../content/bricks';
 import { TUNING } from '../../content/tuning';
 import { clamp } from '../../engine/math';
 import { CYAN, ORANGE, WHITE } from '../../gfx/palette';
@@ -8,6 +9,7 @@ import { brickAt, brickLeft, brickTop, colAt, damageBrick, rowAt } from '../../s
 import {
   BRICK_COLS,
   BRICK_H,
+  BRICK_ROWS,
   BRICK_W,
   WORLD_H,
   WORLD_W,
@@ -54,6 +56,64 @@ function extraOf(b: Ball): Extra {
     e.trailN = 0;
   }
   return e;
+}
+
+/** Seconds since anything was broken, per world: drives the seek. */
+const dry = new WeakMap<World, { t: number }>();
+
+let seekX = 0;
+let seekY = 0;
+
+/** Finds the nearest destructible brick, or failing that a core's body. Fills `seekX/Y`. */
+function findSeekTarget(w: World, b: Ball): boolean {
+  const g = w.bricks;
+  let best = Infinity;
+  if (g.remaining > 0) {
+    for (let row = 0; row < BRICK_ROWS; row++) {
+      for (let col = 0; col < BRICK_COLS; col++) {
+        const def = BRICKS[g.type[col + row * BRICK_COLS] as number];
+        if (!def || def.indestructible) continue;
+        const x = brickLeft(col) + BRICK_W / 2;
+        const y = brickTop(row) + BRICK_H / 2;
+        const d = (x - b.x) * (x - b.x) + (y - b.y) * (y - b.y);
+        if (d < best) {
+          best = d;
+          seekX = x;
+          seekY = y;
+        }
+      }
+    }
+  } else {
+    for (let i = 0; i < w.colliders.length; i++) {
+      const c = w.colliders[i] as Collider;
+      if (!c.active || c.shape !== 'box') continue;
+      const d = (c.x - b.x) * (c.x - b.x) + (c.y - b.y) * (c.y - b.y);
+      if (d < best) {
+        best = d;
+        seekX = c.x;
+        seekY = c.y;
+      }
+    }
+  }
+  return best < Infinity;
+}
+
+/** Turns the ball's velocity toward the seek target by at most `maxTurn` radians. */
+function seek(w: World, b: Ball, maxTurn: number): void {
+  if (!findSeekTarget(w, b)) return;
+  const tx = seekX - b.x;
+  const ty = seekY - b.y;
+  // Signed angle from the velocity to the target direction.
+  const cross = b.vx * ty - b.vy * tx;
+  const dot = b.vx * tx + b.vy * ty;
+  let a = Math.atan2(cross, dot);
+  if (a > maxTurn) a = maxTurn;
+  else if (a < -maxTurn) a = -maxTurn;
+  const cos = Math.cos(a);
+  const sin = Math.sin(a);
+  const vx = b.vx * cos - b.vy * sin;
+  b.vy = b.vx * sin + b.vy * cos;
+  b.vx = vx;
 }
 
 /** The speed the ball relaxes to: the level's, scaled down while `slow` runs. */
@@ -105,7 +165,9 @@ function ride(w: World, b: Ball): void {
   b.y = p.y - p.h / 2 - b.r;
   b.vx = 0;
   b.vy = 0;
-  if (w.input.launch || w.input.emit > BALL.serveEmit) serve(w, b);
+  // A ball caught mid-play is let go when the catch effect runs out; only the serve waits.
+  const expired = w.phase === 'play' && w.run.effects.catch <= 0;
+  if (w.input.launch || w.input.emit > BALL.serveEmit || expired) serve(w, b);
 }
 
 // --- Brick lattice ---------------------------------------------------------
@@ -450,6 +512,12 @@ function fly(w: World, b: Ball, dt: number): void {
   b.vx += (u - b.vx * grip) * pull * (1 - hold);
   b.vy += (v - b.vy * grip) * pull;
 
+  const since = dry.get(w)?.t ?? 0;
+  // Only on the way up: a falling ball is the player's to deal with.
+  if (since > BALL.seek.after && b.vy < 0 && b.y < BALL.seek.maxY) {
+    seek(w, b, Math.min(1, (since - BALL.seek.after) / BALL.seek.ramp) * BALL.seek.turn * dt);
+  }
+
   let speed = Math.hypot(b.vx, b.vy);
   if (speed < 1e-6) {
     b.vx = 0;
@@ -506,6 +574,8 @@ function fly(w: World, b: Ball, dt: number): void {
 
 function update(w: World, dt: number): void {
   const live = w.phase === 'serve' || w.phase === 'play';
+  const d = dry.get(w);
+  if (d && w.phase === 'play') d.t += dt;
   const items = w.balls.items;
   // Balls spawned during the walk (prisms, multiball) land past `n` and start next tick.
   const n = w.balls.count;
@@ -553,6 +623,21 @@ function draw(w: World, r: Renderer, alpha: number): void {
 
 export const ballModule: GameModule = {
   name: 'ball',
+  init(w) {
+    const d = { t: 0 };
+    dry.set(w, d);
+    const wet = (): void => {
+      d.t = 0;
+    };
+    w.events.on('brickDestroyed', wet);
+    w.events.on('brickHit', (e) => {
+      // Steel doesn't count: a ball rattling in a steel pocket is exactly the drag to end.
+      if (e.hpLeft >= 0) d.t = 0;
+    });
+    w.events.on('bossHit', wet);
+    w.events.on('levelStarted', wet);
+    w.events.on('lifeLost', wet);
+  },
   systems: [{ name: 'ball', update }],
   layers: [{ name: 'balls', z: 60, draw }],
 };

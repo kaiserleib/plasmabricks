@@ -56,6 +56,13 @@ export const BALL = {
   /** px the ball's underside may already be below the paddle top and still bounce. */
   paddleGrace: 2,
 
+  /**
+   * No level drags: after `after` seconds without a brick breaking (or a core being
+   * hit) every ball rising above `maxY` leans toward the nearest thing left to
+   * break, turning at up to `turn` rad/s once `ramp` more seconds have passed.
+   */
+  seek: { after: 7, ramp: 6, turn: 1.6, maxY: 330 },
+
   /** Anti-stall: |vy| under `stallVy` px/s for `stallTime` s gets a vertical kick. */
   stallVy: 25,
   stallTime: 1.5,

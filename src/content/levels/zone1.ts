@@ -8,7 +8,7 @@ export const ZONE1: readonly LevelDef[] = [
   defineLevel(1, {
     id: '1-1',
     name: 'FIRST LIGHT',
-    ballSpeed: 150,
+    ballSpeed: 175,
     capsuleRate: 0.14,
     rows: [
       '............',
@@ -27,7 +27,7 @@ export const ZONE1: readonly LevelDef[] = [
   defineLevel(1, {
     id: '1-2',
     name: 'PALM DRIVE',
-    ballSpeed: 154,
+    ballSpeed: 178,
     capsuleRate: 0.14,
     rows: [
       '............',
@@ -45,7 +45,7 @@ export const ZONE1: readonly LevelDef[] = [
   defineLevel(1, {
     id: '1-3',
     name: 'NEON TIDE',
-    ballSpeed: 158,
+    ballSpeed: 181,
     capsuleRate: 0.13,
     rows: [
       '............',
@@ -67,7 +67,7 @@ export const ZONE1: readonly LevelDef[] = [
   defineLevel(1, {
     id: '1-4',
     name: 'PINK DIAMOND',
-    ballSpeed: 161,
+    ballSpeed: 184,
     capsuleRate: 0.13,
     rows: [
       '.....aa.....',
@@ -88,7 +88,7 @@ export const ZONE1: readonly LevelDef[] = [
     id: '1-5',
     name: 'SOLAR FLARE',
     boss: 'sunspot',
-    ballSpeed: 164,
+    ballSpeed: 187,
     capsuleRate: 0.13,
     rows: [
       'cc.bb..bb.cc',

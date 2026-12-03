@@ -35,7 +35,7 @@ export const ZONE4: readonly LevelDef[] = [
   defineLevel(4, {
     id: '4-1',
     name: 'CIRCUIT TRACE',
-    ballSpeed: 202,
+    ballSpeed: 220,
     capsuleRate: 0.1,
     rows: [
       'eeee.dd.eeee',
@@ -60,7 +60,7 @@ export const ZONE4: readonly LevelDef[] = [
   defineLevel(4, {
     id: '4-2',
     name: 'BASS LEVELS',
-    ballSpeed: 205,
+    ballSpeed: 223,
     capsuleRate: 0.1,
     rows: [
       '...PP.......',
@@ -87,7 +87,7 @@ export const ZONE4: readonly LevelDef[] = [
   defineLevel(4, {
     id: '4-3',
     name: 'FIRE WALL',
-    ballSpeed: 209,
+    ballSpeed: 226,
     capsuleRate: 0.09,
     rows: [
       'eeeeeeeeeeee',
@@ -111,7 +111,7 @@ export const ZONE4: readonly LevelDef[] = [
   defineLevel(4, {
     id: '4-4',
     name: 'MIDNIGHT CHIP',
-    ballSpeed: 212,
+    ballSpeed: 229,
     capsuleRate: 0.09,
     rows: [
       '..d.d..d.d..',
@@ -137,7 +137,7 @@ export const ZONE4: readonly LevelDef[] = [
     id: '4-5',
     name: 'ZERO HOUR',
     boss: 'mainframe',
-    ballSpeed: 215,
+    ballSpeed: 232,
     capsuleRate: 0.1,
     rows: MAINFRAME_ROWS,
   }),
