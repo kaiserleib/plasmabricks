@@ -1,5 +1,5 @@
 # T13 — HUD
-Status: todo
+Status: done
 Wave: 2 · Depends on: T04 · Blocks: T16
 
 ## Goal
@@ -24,8 +24,15 @@ Score, lives, plasma energy, combo, active effects and a pause button, drawn out
 Layout math for band vs overlay modes at logical heights 400, 460, 520; pause hit test; score formatting cache.
 
 ## Acceptance criteria
-- [ ] HUD shows score, level, lives, energy, combo, effects, serve hint; boss bar on boss events
-- [ ] Works at heights 400–520 (`?h=` flag); checked in the browser
-- [ ] build, test, lint pass; committed
+- [x] HUD shows score, level, lives, energy, combo, effects, serve hint; boss bar on boss events
+- [x] Works at heights 400–520 (`?h=` flag); checked in the browser
+- [x] build, test, lint pass; committed
 
 ## Contract changes
+None to the contracts. One additive file outside the Owns paths: `tools/sections/hud.ts` (gallery section showing the HUD at 400/460/520, per the definition of done).
+
+Notes for later tickets:
+- The coordinator wires `display.onResize(setHudViewport)` in `main.ts`; until then the HUD falls back to a default viewport (no safe-area info, ~1.6 CSS px per logical px for the pause hit area).
+- T16: test taps with `hudPauseHit(e.x, e.y)` (logical buffer coords, as in `ScenePointer`) and emit `pauseRequested` / call `input.releaseStick()`; the HUD itself never emits.
+- T17: `bossSpawned` may carry an optional `maxHp`; without it the bar is full until the first `bossHit` and takes `hpLeft + 1` as the max. The bar label is the boss id upper-cased.
+- The HUD module has one system that only advances its own timers (blink, flashes, effect bar lengths); it reads but never writes the world.
