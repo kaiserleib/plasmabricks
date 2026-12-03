@@ -2,9 +2,9 @@ import { pentatonicPitch } from '../../audio';
 import { BRICKS } from '../../content/bricks';
 import { LEVELS } from '../../content/levels';
 import { TUNING } from '../../content/tuning';
-import { loadBricks } from '../../sim/bricks';
+import { brickAt, damageBrick, loadBricks } from '../../sim/bricks';
 import { spawnStuckBall } from '../../sim/spawn';
-import { WORLD_H, WORLD_W } from '../../sim/types';
+import { BRICK_COLS, BRICK_ROWS, WORLD_H, WORLD_W } from '../../sim/types';
 import type { World } from '../../sim/world';
 import type { GameModule } from '../module';
 
@@ -86,6 +86,11 @@ export function levelScore(w: World): number {
   const s = stateOf(w);
   const bonus = w.phase === 'clear' ? clearBonus(w) : 0;
   return w.run.score - s.levelStartScore - bonus;
+}
+
+/** Score gained on the current level, clear bonus included: the level's "best score" figure. */
+export function levelTotal(w: World): number {
+  return w.run.score - stateOf(w).levelStartScore;
 }
 
 function clearBonus(w: World): number {
@@ -235,8 +240,15 @@ export const directorModule: GameModule = {
     ev.on('bossSpawned', () => {
       s.bossAlive = true;
     });
-    ev.on('bossDefeated', () => {
+    ev.on('bossDefeated', (e) => {
       s.bossAlive = false;
+      addScore(w, TUNING.bossBonus, e.x, e.y, 1);
+      // The core was the level: what is left of its bricks goes up with it.
+      for (let row = 0; row < BRICK_ROWS; row++)
+        for (let col = 0; col < BRICK_COLS; col++) {
+          const def = BRICKS[brickAt(w.bricks, col, row)];
+          if (def && !def.indestructible) damageBrick(w, col, row, 99, 'script');
+        }
     });
   },
   systems: [{ name: 'director', update }],

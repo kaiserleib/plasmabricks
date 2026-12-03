@@ -15,7 +15,10 @@ export interface ResultsData {
   game: GameScene;
   levelIndex: number;
   level: LevelDef;
+  /** Scores in here are the level's own (clear bonus included), as the save keeps them. */
   summary: ResultSummary;
+  /** The whole run's score so far. */
+  runScore: number;
   /** The last level of the campaign: the overlay becomes the victory screen. */
   victory: boolean;
   /** Stars held across the campaign after this clear, and the most there are. */

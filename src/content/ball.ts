@@ -13,6 +13,24 @@ export const BALL = {
    * plasma leaves the ball at its base speed.
    */
   gripFlow: 120,
+  /**
+   * The jet's direct push on a ball in the cone above the paddle (on top of what
+   * the plasma does to it). `accel` px/s² at full throttle right over the nozzle,
+   * ∝ emit^curve, fading linearly to 0 at `reach` px up. The cone is the paddle's
+   * width plus `margin` px a side, widening by `spread` px per px of height.
+   */
+  jetLift: {
+    accel: 1100,
+    curve: 2,
+    reach: 170,
+    margin: 10,
+    spread: 0.2,
+    overcharge: 1.4,
+    /** How firmly the blast holds the ball against the plasma's sideways shove (0 = not at all). */
+    hold: 5,
+  },
+  /** px/s²: how fast a ball slowed below the speed band is brought back up to its floor. */
+  minRecover: 500,
   /** 1/s: how fast the speed relaxes back to the base speed. */
   relax: 0.8,
 

@@ -1,7 +1,7 @@
 import { attachAudio } from '../audio';
 import { flags } from '../debug/flags';
 import type { Scene, ScenePointer } from '../engine/scene';
-import { startLevel } from '../game/director';
+import { levelTotal, startLevel } from '../game/director';
 import { createGame, type Game } from '../game/game';
 import { hudPauseHit } from '../game/hud';
 import { fxFor } from '../gfx/fx';
@@ -73,13 +73,19 @@ export class GameScene implements Scene {
     w.events.on('comboChanged', (e) => {
       if (e.combo > this.bestCombo) this.bestCombo = e.combo;
     });
-    w.events.on('levelCleared', (e) => this.onCleared(e.levelIndex, e.score, e.stars));
+    // `levelCleared.score` is the run total; the save keeps each level's own score.
+    w.events.on('levelCleared', (e) => this.onCleared(e.levelIndex, levelTotal(w), e.stars));
     w.events.on('runOver', (e) => {
       if (this.pending) return;
       if (e.victory) {
         // A campaign win normally arrives as the last level's `levelCleared`; this covers
         // a director that only reports the run.
-        this.onCleared(w.run.levelIndex, w.run.score, w.run.livesLostThisLevel === 0 ? 3 : 1, true);
+        this.onCleared(
+          w.run.levelIndex,
+          levelTotal(w),
+          w.run.livesLostThisLevel === 0 ? 3 : 1,
+          true,
+        );
         return;
       }
       this.bankStats();
@@ -122,6 +128,7 @@ export class GameScene implements Scene {
         levelIndex,
         level,
         summary,
+        runScore: w.run.score,
         victory: forceVictory || afterClear(levelIndex, levels.length).kind === 'victory',
         totalStars: totalStars(getSave(), levels),
         maxStars: levels.length * 3,

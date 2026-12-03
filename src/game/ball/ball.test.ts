@@ -746,7 +746,7 @@ describe('flow coupling', () => {
     expect(speedOf(c)).toBeLessThan(115);
   });
 
-  it('speed stays inside the band over 60 s of random flow', () => {
+  it('speed never leaves the top of the band over 60 s of random flow', () => {
     const w = setup('band');
     let u = 0;
     let v = 0;
@@ -756,9 +756,7 @@ describe('flow coupling', () => {
       () => v,
     );
     const b = spawnBall(w, 120, 300, 60, -140)!;
-    const lo = 150 * TUNING.ballSpeedMin - 1e-6;
     const hi = 150 * TUNING.ballSpeedMax + 1e-6;
-    let min = Infinity;
     let max = 0;
     run(w, 60, () => {
       if (w.tick % 20 === 0) {
@@ -767,15 +765,36 @@ describe('flow coupling', () => {
       }
       // Keep it in play: a floor of sorts.
       if (b.y > 380 && b.vy > 0) b.vy = -b.vy;
-      const s = speedOf(b);
-      min = Math.min(min, s);
-      max = Math.max(max, s);
+      max = Math.max(max, speedOf(b));
     });
-    expect(min).toBeGreaterThanOrEqual(lo);
     expect(max).toBeLessThanOrEqual(hi);
-    // The flow really did push it to both ends of the band.
-    expect(min).toBeLessThan(150 * 0.8);
     expect(max).toBeGreaterThan(150 * 1.5);
+  });
+
+  it('a headwind stops and turns a ball: the floor of the band yields to braking', () => {
+    const w = setup('headwind');
+    stubFlow(
+      w,
+      () => 0,
+      () => -400,
+    );
+    const b = spawnBall(w, 120, 150, 0, 150)!;
+    run(w, 0.5);
+    expect(b.vy).toBeLessThan(-100);
+    expect(Math.abs(b.vx)).toBeLessThan(1);
+    expect(b.y).toBeLessThan(200);
+  });
+
+  it('a ball left slow in still plasma is back at the floor of the band within half a second', () => {
+    const w = setup('recover');
+    stubFlow(
+      w,
+      () => 0,
+      () => 0,
+    );
+    const b = spawnBall(w, 120, 150, 0, 10)!;
+    run(w, 0.5);
+    expect(speedOf(b)).toBeGreaterThanOrEqual(150 * TUNING.ballSpeedMin - 1e-6);
   });
 });
 
@@ -920,8 +939,6 @@ describe('fuzz on the test level', () => {
             const base = 150 * (w.run.effects.slow > 0 ? BALL.slowFactor : 1);
             // Bumper kicks may overshoot the band until the next tick's regulation.
             expect(speedOf(b)).toBeLessThan(base * TUNING.ballSpeedMax + 81);
-            // `slow` may have run out after the ball moved this tick, so allow its band.
-            expect(speedOf(b)).toBeGreaterThan(150 * BALL.slowFactor * TUNING.ballSpeedMin - 1e-6);
           }
         }
       }

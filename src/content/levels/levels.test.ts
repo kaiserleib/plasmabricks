@@ -10,6 +10,7 @@ import {
   WORLD_W,
 } from '../../sim/types';
 import { BRICKS, brickTypeOf } from '../bricks';
+import { DEVICES } from '../devices';
 import { TUNING } from '../tuning';
 import { brickScoreSum } from './build';
 import { LEVELS, MAINFRAME_BATTERIES, type DeviceDef, type LevelDef } from './index';
@@ -211,6 +212,31 @@ describe.each(LEVELS.map((l) => [l.id, l] as const))('level %s', (_id, level) =>
       if (d.kind === 'vent') expect(d.dir, where).toBeDefined();
       if (d.kind === 'vortex') expect(d.spin, where).toBeDefined();
       expect(d.on === undefined, where).toBe(d.off === undefined);
+    }
+  });
+
+  it('has no more devices than the game builds, and none blowing from inside a brick', () => {
+    const devices = level.devices ?? [];
+    expect(devices.length).toBeLessThanOrEqual(DEVICES.max);
+    // The solver discards a force applied in a solid cell.
+    const inBrick = (x: number, y: number): boolean =>
+      typeAt(level, Math.floor(x / BRICK_W), Math.floor((y - BRICK_TOP) / BRICK_H)) !== 0;
+    for (const d of devices) {
+      const where = `${d.kind} at ${d.x},${d.y}`;
+      if (d.kind === 'vent') {
+        const dir = d.dir ?? 0;
+        const mx = d.x + Math.cos(dir) * DEVICES.vent.mouth;
+        const my = d.y + Math.sin(dir) * DEVICES.vent.mouth;
+        expect(inBrick(mx, my), `${where}: mouth`).toBe(false);
+      } else if (d.kind === 'vortex') {
+        const ring = (d.radius ?? DEVICES.vortex.radius) * DEVICES.vortex.ring;
+        for (let i = 0; i < DEVICES.vortex.points; i++) {
+          const a = (i / DEVICES.vortex.points) * Math.PI * 2;
+          const px = d.x + Math.cos(a) * ring;
+          const py = d.y + Math.sin(a) * ring;
+          expect(inBrick(px, py), `${where}: ring point ${i}`).toBe(false);
+        }
+      }
     }
   });
 

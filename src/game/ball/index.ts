@@ -423,9 +423,31 @@ function fly(w: World, b: Ball, dt: number): void {
   // band forever), so the ball's own share of the drag fades out with the flow.
   const u = fluid.sampleU(b.x, b.y);
   const v = fluid.sampleV(b.x, b.y);
+  const vx0 = b.vx;
+  const vy0 = b.vy;
   const pull = BALL.drag * dt;
   const grip = Math.min(1, Math.hypot(u, v) / BALL.gripFlow);
-  b.vx += (u - b.vx * grip) * pull;
+
+  // The nozzle's blast acts on the ball itself. The plasma alone shoulders a falling
+  // ball aside (the head of a plume spreads), which reads as the jet failing; in the
+  // cone the blast wins and the plasma's sideways shove is held back.
+  const p = w.paddle;
+  let hold = 0;
+  if (p.emit > 0) {
+    const L = BALL.jetLift;
+    const h = p.y - p.h / 2 - b.y;
+    const side = Math.abs(b.x - p.x) - p.w / 2;
+    const edge = L.margin + h * L.spread;
+    if (h > 0 && h < L.reach && side < edge) {
+      const boost = w.run.effects.overcharge > 0 ? L.overcharge : 1;
+      // Full strength over the paddle, fading to nothing at the cone's edge and its top.
+      const k = (side > 0 ? 1 - side / edge : 1) * (1 - h / L.reach);
+      const e = Math.pow(p.emit, L.curve);
+      b.vy -= L.accel * e * boost * k * dt;
+      hold = Math.min(1, k * e * L.hold);
+    }
+  }
+  b.vx += (u - b.vx * grip) * pull * (1 - hold);
   b.vy += (v - b.vy * grip) * pull;
 
   let speed = Math.hypot(b.vx, b.vy);
@@ -434,7 +456,17 @@ function fly(w: World, b: Ball, dt: number): void {
     b.vy = -1;
     speed = 1;
   }
-  let target = clamp(speed, base * TUNING.ballSpeedMin, base * TUNING.ballSpeedMax);
+  // The floor of the band gives way to anything braking the ball: snapping a slowed
+  // ball back to it would undo every push against its motion, and a jet could then
+  // only ever turn a falling ball sideways, never stop it.
+  const lo = base * TUNING.ballSpeedMin;
+  const braked = (b.vx - vx0) * vx0 + (b.vy - vy0) * vy0 < 0;
+  let target =
+    speed >= lo
+      ? Math.min(speed, base * TUNING.ballSpeedMax)
+      : braked
+        ? speed
+        : Math.min(lo, speed + BALL.minRecover * dt);
   target += (base - target) * (1 - Math.exp(-BALL.relax * dt));
 
   if (Math.abs(b.vy) * (target / speed) < BALL.stallVy) ex.stall += dt;

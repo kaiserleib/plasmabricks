@@ -1,4 +1,4 @@
-import { playSong, setJetEmit } from '../audio';
+import { setJetEmit } from '../audio';
 import { YELLOW } from '../gfx/palette';
 import type { Renderer } from '../gfx/renderer';
 import {
@@ -54,12 +54,11 @@ export class ResultsOverlay extends MenuScene {
     this.data = (data as ResultsData | undefined) ?? null;
     // The sim is frozen mid-jet; nothing will tell the whoosh to stop.
     setJetEmit(0);
-    playSong('clear');
   }
 
   protected layout(w: number, h: number): void {
     const ids = this.data?.victory ? ['title'] : ['next', 'retry', 'menu'];
-    const extra = this.data?.victory ? 14 : 0;
+    const extra = this.data?.victory ? 28 : 0;
     this.boxH = 124 + extra + ids.length * ROW + 8;
     this.boxY = Math.floor((h - this.boxH) / 2);
     const y0 = this.boxY + 124 + extra;
@@ -131,7 +130,7 @@ export class ResultsOverlay extends MenuScene {
     const lx = 34;
     const rx = w - 34;
     const score = countUp(d.summary.score, this.t - 0.2, COUNT_TIME);
-    r.text(d.victory ? 'TOTAL SCORE' : 'SCORE', lx, y + 88, { color: DIM });
+    r.text('SCORE', lx, y + 88, { color: DIM });
     r.text(formatScore(score), rx, y + 88, { align: 'right', color: TEXT });
     const counted = this.t - 0.2 >= COUNT_TIME;
     r.text('BEST', lx, y + 102, { color: DIM });
@@ -143,8 +142,10 @@ export class ResultsOverlay extends MenuScene {
       color: GOLD,
     });
     if (d.victory) {
-      r.text('STARS', lx, y + 116, { color: DIM });
-      r.text(`${d.totalStars}/${d.maxStars}`, rx, y + 116, { align: 'right', color: GOLD });
+      r.text('RUN TOTAL', lx, y + 116, { color: DIM });
+      r.text(formatScore(d.runScore), rx, y + 116, { align: 'right', color: TEXT });
+      r.text('STARS', lx, y + 130, { color: DIM });
+      r.text(`${d.totalStars}/${d.maxStars}`, rx, y + 130, { align: 'right', color: GOLD });
     }
 
     for (const it of this.menu.items) {

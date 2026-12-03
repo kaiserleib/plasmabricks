@@ -1,4 +1,4 @@
-import { playSong, setJetEmit } from '../audio';
+import { setJetEmit } from '../audio';
 import { PINK } from '../gfx/palette';
 import type { Renderer } from '../gfx/renderer';
 import {
@@ -34,7 +34,6 @@ export class GameOverOverlay extends MenuScene {
   override enter(data?: unknown): void {
     this.data = (data as GameOverData | undefined) ?? null;
     setJetEmit(0);
-    playSong('gameover');
   }
 
   protected layout(w: number, h: number): void {

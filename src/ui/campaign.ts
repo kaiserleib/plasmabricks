@@ -21,38 +21,9 @@ export function zoneInfo(zone: number): ZoneInfo {
   return ZONES[zone] ?? { name: `ZONE ${zone}`, accent: CYAN, accent2: VIOLET };
 }
 
-let override: readonly LevelDef[] | null = null;
-
-/** The campaign the menus show. Always `LEVELS`, unless a dev flag swapped in a stand-in. */
+/** The campaign the menus show. */
 export function campaign(): readonly LevelDef[] {
-  return override ?? LEVELS;
-}
-
-/** Dev only (`?levels=N`): lets the menus be checked against a campaign that isn't written yet. */
-export function setCampaignOverride(levels: readonly LevelDef[] | null): void {
-  override = levels;
-}
-
-/** `count` stand-in levels, five per zone, with ids `1-1`, `1-2`, … cycling the real ones. */
-export function standInCampaign(count: number, base: readonly LevelDef[] = LEVELS): LevelDef[] {
-  const out: LevelDef[] = [];
-  for (let i = 0; i < count; i++) {
-    const src = base[i % base.length] as LevelDef;
-    const zone = Math.floor(i / 5) + 1;
-    const n = (i % 5) + 1;
-    const theme = `zone${((zone - 1) % 4) + 1}`;
-    out.push({
-      ...src,
-      id: `${zone}-${n}`,
-      name: n === 5 ? 'THE CORE' : src.name,
-      zone,
-      bg: theme,
-      song: theme,
-      starScore: 5000,
-      ...(n === 5 ? { boss: 'stand-in' } : {}),
-    });
-  }
-  return out;
+  return LEVELS;
 }
 
 export interface ZonePage {

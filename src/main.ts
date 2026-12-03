@@ -22,9 +22,7 @@ import {
   isDebugSaveId,
   isUiScene,
   MenuScene,
-  setCampaignOverride,
   setMinHitSize,
-  standInCampaign,
 } from './ui';
 
 const canvas = document.getElementById('game');
@@ -80,9 +78,6 @@ if (import.meta.env.DEV) {
     world: () => GameScene.current?.world ?? null,
     flow,
   };
-  // `?levels=20`: menus against a stand-in campaign, until the real levels exist.
-  const standIn = Number(query.get('levels'));
-  if (Number.isInteger(standIn) && standIn > 0) setCampaignOverride(standInCampaign(standIn));
   // `?save=fresh|all`: a throwaway in-memory save; the stored one is left alone.
   const preset = query.get('save');
   if (isDebugSaveId(preset)) useMemorySave(debugSave(preset, campaign()));

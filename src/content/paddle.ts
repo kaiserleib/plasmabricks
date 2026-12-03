@@ -70,7 +70,7 @@ export const PADDLE = {
 
   intake: {
     /** px/s² per point at full intake, aimed at the nozzle center. */
-    accel: 5200,
+    accel: 3500,
     radius: 14,
     /** The cone: offsets from the paddle's top center, px. */
     points: [

@@ -17,6 +17,8 @@ export const TUNING = {
   /** Level clear bonus: base + perLife × lives in hand. */
   clearBonus: 500,
   clearBonusPerLife: 100,
+  /** Points for destroying a core. */
+  bossBonus: 1000,
   /** Seconds between losing a life and the next ball appearing on the paddle. */
   serveDelay: 0.8,
   /** Seconds after a clear before a headless run (`autoAdvance`) loads the next level. */
