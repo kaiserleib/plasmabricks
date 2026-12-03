@@ -1,5 +1,5 @@
 # T12 — FX and juice
-Status: todo
+Status: done
 Wave: 2 · Depends on: T04 · Blocks: T18
 
 ## Goal
@@ -31,8 +31,17 @@ Everything that makes hits feel good: shards, sparks, popups, toasts, shake, hit
 Particle pool never exceeds capacity and never allocates after init; shake decays to exactly 0; events spawn the expected counts; fx never touches `world.rng` (run a headless game with and without fx attached and compare sim state after 600 ticks).
 
 ## Acceptance criteria
-- [ ] All reactions implemented
-- [ ] Determinism test passes
-- [ ] build, test, lint pass; committed
+- [x] All reactions implemented
+- [x] Determinism test passes
+- [x] build, test, lint pass; committed
 
 ## Contract changes
+No contract files changed. `setHitstopSink` keeps its export and now also accepts `null` (clears the sink).
+
+Additions outside `src/gfx/fx/**`:
+- `tools/sections/fx.ts` (new): a gallery section with a button per reaction.
+
+Notes for later tickets:
+- New exports from `src/gfx/fx`: `setHapticsEnabled(on)` / `hapticsAreEnabled()` (T16 settings), `fxFor(world)` (the `Fx` attached to a world), `Fx`, `FLOOR_Y`.
+- Besides the layers at z 70 and z 95 there is a third at z -1 that writes `r.shakeX/Y` before the background draws; the z 95 layer zeroes them again, so anything at z > 95 (HUD) is unshaken.
+- The `×4/×8/×16` flourish is drawn in the z 95 layer with the toasts, so it does not shake.
