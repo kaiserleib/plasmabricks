@@ -1,5 +1,5 @@
 # T09 — Ball physics
-Status: todo
+Status: done
 Wave: 2 · Depends on: T02 · Blocks: T15, T18
 
 ## Goal
@@ -26,11 +26,25 @@ The ball: served from the paddle, carried by the plasma, bouncing off walls, pad
 Serve launches and emits; wall, paddle (center vs edge angle), brick (top, side, corner) bounces; a ball fired at 400 px/s at a single brick never tunnels (property test over many angles/offsets using `world.rng`); fire pierces; catch sticks; barrier saves once; ball lost emits with the right `left`; a uniform upward fluid velocity lifts a slow ball; speed stays inside the band over 60 s of random flow; no ball ever ends a tick inside a brick or outside the side walls (fuzz 5 seeds × 60 s on the test level with random input).
 
 ## Acceptance criteria
-- [ ] All collision cases implemented and tested; fuzz test passes
-- [ ] Flow visibly bends the ball (tested numerically)
-- [ ] build, test, lint pass; committed
+- [x] All collision cases implemented and tested; fuzz test passes
+- [x] Flow visibly bends the ball (tested numerically)
+- [x] build, test, lint pass; committed
 
 ## Out of scope
 Score, combo, lives (T15). Multiball spawning (T11 uses `spawnBall`).
 
 ## Contract changes
+None: no contract file was touched. Everything is inside `src/game/ball/**` and `src/content/ball.ts`.
+
+## Notes for later tickets
+- **Flow coupling differs from the literal formula in calm plasma.** `v += (flow − v) × drag × dt` as written brakes the ball whenever the plasma is still, which pins it at the bottom of the speed band (0.7 × base) for most of a level. The ball's own `− v` share is therefore scaled by `min(1, |flow| / BALL.gripFlow)` (120 px/s): at and above that flow speed the law is exactly the ticket's, in still plasma the ball keeps its base speed. Set `gripFlow` near 0 to get the literal law back.
+- **Paddle bounce floor is 15° from horizontal, serve floor is 30°.** The ticket's ±65° edge angle is already 25° from horizontal, so the 30° rule can only apply to serves; `BALL.minBounceAngle` stops a fast paddle from flattening a bounce further.
+- A dead-center serve from a still paddle leans 8° left or right (one `world.rng` draw) instead of going straight up.
+- A catch also emits `ballPaddle` (plus sfx and haptic), so the combo resets on a catch just as on a bounce. A caught ball stays put until tap or jet, also after the catch timer ends.
+- Nothing moves unless `world.phase` is `serve` or `play`.
+- Fire damages every brick the ball overlaps in a sub-step (not one), so a fire ball can never come to rest inside a brick.
+- Colliders: a ball is always pushed out of an active collider, but `onHit`, the kick and `ballCollider` only happen when it was moving into it. If a moving collider presses the ball into bricks or a wall, the ball goes back to where the sub-step started and its velocity is reversed; walls and bricks always win. A bumper kick can exceed the speed band for one tick; regulation pulls it back to 1.7 × base on the next.
+- A brick set on top of a ball (`setBrick` from a boss) ejects it through the nearest face that opens onto free space.
+- Per-ball extras (stall timer, draw trail) live in a WeakMap inside the module, keyed by the pooled object and reset when its `id` changes: always spawn through `sim/spawn.ts` so the id is fresh.
+- `baseSpeed(world)` is exported from `src/game/ball` (level speed × slow factor).
+- The ball stirs the plasma with `velocity × 3.6 × dt` per tick (radius 6) and drops `1.5 × dt` of white dye (radius 5). Both are untuned against the real renderer; T18 should eyeball them.
