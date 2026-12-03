@@ -99,4 +99,5 @@ Draw z: background 0, plasma 10, devices 20, bricks 30, boss 35, capsules 40, pa
 
 - Pure logic gets Vitest unit tests beside the source.
 - `createHeadlessGame()` (`src/game/game.ts`) builds a DOM-free game; set `game.world.input` and call `game.step(1/60)`. Use it for behavior tests ("a served ball breaks a brick within 10 s").
+- Any `tools/*.html` page is built and served automatically (no config edit needed).
 - Visual work shows up in `tools/gallery.html` (drop a file in `tools/sections/`; sprites in any `src/**/*.sprites.ts` appear automatically).

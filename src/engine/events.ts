@@ -68,7 +68,7 @@ export interface GameEvents {
   barrierSaved: { x: number };
   ballCollider: { ball: Ball; x: number; y: number };
   // --- Paddle / plasma ---
-  /** Emitted once when emission starts or flips sign, and once when it stops (`emit` 0). */
+  /** The applied emission, sent when it starts, stops, flips sign, or moves by 0.1 or more. */
   plasmaChanged: { emit: number };
   energyEmpty: NoPayload;
   // --- Capsules ---
@@ -91,7 +91,8 @@ export interface GameEvents {
   bossDefeated: { id: string; x: number; y: number };
   // --- Presentation ---
   songRequested: { id: string };
-  sfx: { id: string; x?: number };
+  /** `pitch` multiplies the preset's frequencies (1 = as written). */
+  sfx: { id: string; x?: number; pitch?: number };
   shake: { mag: number; dur: number };
   hitstop: { dur: number };
   haptic: { kind: 'light' | 'medium' | 'heavy' };
