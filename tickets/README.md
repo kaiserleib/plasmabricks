@@ -21,26 +21,26 @@ Wave 4  T18 integration + bots + balance, then  T19 PWA + GitHub Pages  ∥  T20
 | ID | Title | Depends on | Status |
 |---|---|---|---|
 | T00 | Scaffold, contracts, module placeholders | — | done |
-| [T01](T01-input.md) | Input: stick, mouse, keys → Intent | T00 | todo |
-| [T02](T02-fluid.md) | Fluid solver | T00 | todo |
-| [T03](T03-plasma-render-backgrounds.md) | Plasma renderer and zone backgrounds | T00 | todo |
-| [T04](T04-art-kit.md) | Neon art kit: palette and sprites | T00 | todo |
-| [T05](T05-sfx.md) | Sound effects | T00 | todo |
-| [T06](T06-music.md) | House music | T00 | todo |
-| [T07](T07-save-meta.md) | Save data and settings | T00 | todo |
-| [T08](T08-paddle.md) | Paddle and plasma emission | T01 T02 | todo |
-| [T09](T09-ball.md) | Ball physics | T02 | todo |
-| [T10](T10-bricks.md) | Bricks: drawing and specials | T02 T04 | todo |
-| [T11](T11-capsules.md) | Capsules and effects | T04 | todo |
-| [T12](T12-fx.md) | FX and juice | T04 | todo |
-| [T13](T13-hud.md) | HUD | T04 | todo |
-| [T14](T14-devices.md) | Devices: vents, vortices, bumpers | T02 T04 | todo |
-| [T15](T15-director-levels.md) | Director, rules and the 20 levels | wave 2 | todo |
-| [T16](T16-menus-flow.md) | Menus and game flow | T07, wave 2 | todo |
-| [T17](T17-cores.md) | Cores (bosses) | wave 2 | todo |
-| [T18](T18-integration-balance.md) | Integration, bots, balance | wave 3 | todo |
-| [T19](T19-pwa-pages.md) | PWA and GitHub Pages deploy | T18 | todo |
-| [T20](T20-e2e-perf.md) | Browser smoke test and perf | T18 | todo |
+| [T01](T01-input.md) | Input: stick, mouse, keys → Intent | T00 | done |
+| [T02](T02-fluid.md) | Fluid solver | T00 | done |
+| [T03](T03-plasma-render-backgrounds.md) | Plasma renderer and zone backgrounds | T00 | done |
+| [T04](T04-art-kit.md) | Neon art kit: palette and sprites | T00 | done |
+| [T05](T05-sfx.md) | Sound effects | T00 | done |
+| [T06](T06-music.md) | House music | T00 | done |
+| [T07](T07-save-meta.md) | Save data and settings | T00 | done |
+| [T08](T08-paddle.md) | Paddle and plasma emission | T01 T02 | done |
+| [T09](T09-ball.md) | Ball physics | T02 | done |
+| [T10](T10-bricks.md) | Bricks: drawing and specials | T02 T04 | done |
+| [T11](T11-capsules.md) | Capsules and effects | T04 | done |
+| [T12](T12-fx.md) | FX and juice | T04 | done |
+| [T13](T13-hud.md) | HUD | T04 | done |
+| [T14](T14-devices.md) | Devices: vents, vortices, bumpers | T02 T04 | done |
+| [T15](T15-director-levels.md) | Director, rules and the 20 levels | wave 2 | done |
+| [T16](T16-menus-flow.md) | Menus and game flow | T07, wave 2 | done |
+| [T17](T17-cores.md) | Cores (bosses) | wave 2 | done |
+| [T18](T18-integration-balance.md) | Integration, bots, balance | wave 3 | done |
+| [T19](T19-pwa-pages.md) | PWA and GitHub Pages deploy | T18 | done |
+| [T20](T20-e2e-perf.md) | Browser smoke test and perf | T18 | done |
 
 ## Rules for every ticket
 
