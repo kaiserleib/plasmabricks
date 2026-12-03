@@ -1,14 +1,17 @@
 import './art';
 import { installAudio, setMuted } from './audio';
+import { AutoQuality } from './debug/autoQuality';
 import { flags } from './debug/flags';
+import { DebugOverlay } from './debug/overlay';
 import { Display } from './engine/display';
 import { Loop } from './engine/loop';
 import { SceneManager } from './engine/scene';
 import { CanvasRenderer } from './gfx/canvasRenderer';
 import { platform, requestPersistentStorage } from './platform';
 import { registerServiceWorker, selectPlatform } from './platform/select';
-import { setHudViewport } from './game/hud';
+import { hudLayout, setHudViewport } from './game/hud';
 import { setHitstopSink } from './gfx/fx';
+import { setPlasmaQuality } from './gfx/plasma';
 import { attachInput, input, setInputSettingsProvider } from './input';
 import { getSettings, loadSave, onSaveChange, useMemorySave } from './meta';
 import { BootScene } from './scenes/BootScene';
@@ -76,6 +79,15 @@ if (import.meta.env.DEV) {
     },
     // The run's world, also while a pause or results overlay is on top of it.
     world: () => GameScene.current?.world ?? null,
+    // CSS-px centre of the HUD's pause button.
+    pause: () => {
+      const l = display.layout;
+      const hit = hudLayout().pauseHit;
+      return {
+        cssX: (l.destX + (hit.x + hit.w / 2) * l.scale) / l.dpr,
+        cssY: (l.destY + (hit.y + hit.h / 2) * l.scale) / l.dpr,
+      };
+    },
     flow,
   };
   // `?save=fresh|all`: a throwaway in-memory save; the stored one is left alone.
@@ -83,14 +95,38 @@ if (import.meta.env.DEV) {
   if (isDebugSaveId(preset)) useMemorySave(debugSave(preset, campaign()));
 }
 
+// Frame cost is always measured: `plasmaQuality: 'auto'` acts on it. `?debug` draws it.
+const perf = new DebugOverlay();
+const autoQuality = new AutoQuality();
+let frameSimMs = 0;
+function applyAutoQuality(): void {
+  if (autoQuality.low && getSettings().plasmaQuality === 'auto') setPlasmaQuality('low');
+}
+if (flags.perf) {
+  (window as unknown as { __perf: unknown }).__perf = Object.assign(
+    () => perf.stats(GameScene.current?.world ?? null),
+    { reset: () => perf.reset() },
+  );
+}
+
 const loop = new Loop({
   update(dt) {
+    const t0 = performance.now();
     scenes.update(dt);
     input.endTick();
+    const ms = performance.now() - t0;
+    frameSimMs += ms;
+    perf.recordTick(ms);
   },
   render(alpha) {
+    const t0 = performance.now();
     scenes.render(renderer, alpha);
+    if (flags.debug) perf.draw(renderer, GameScene.current?.world ?? null);
     display.present();
+    const now = performance.now();
+    perf.recordFrame(now - t0, now);
+    if (autoQuality.record(frameSimMs + now - t0, now)) applyAutoQuality();
+    frameSimMs = 0;
   },
 });
 
@@ -99,7 +135,10 @@ setHitstopSink((s) => loop.hitstop(s));
 // Native shell: swap in Capacitor services before anything subscribes to the platform.
 await selectPlatform();
 // Fires on load and on every change, so saved volumes reach the mixer before any sound.
-onSaveChange((save) => applySettings(save.settings));
+onSaveChange((save) => {
+  applySettings(save.settings);
+  applyAutoQuality();
+});
 await loadSave();
 applySettings(getSettings());
 

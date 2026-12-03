@@ -29,12 +29,13 @@ URL flags (dev builds only, except `?seed`):
 | `?level=N` | Start straight in campaign level N (1-based, 1–20) |
 | `?save=fresh` / `?save=all` | Use a throwaway in-memory save: a new player, or everything unlocked with three stars. The stored save is untouched |
 | `?seed=XXXX` | Seed for the run's RNG (works in production builds too) |
-| `?debug` | Draw hitboxes (bricks, paddle, balls, capsules, colliders) |
+| `?debug` | Draw hitboxes (bricks, paddle, balls, capsules, colliders) and the perf readout: FPS, ticks/s, plasma quality, sim / render / frame ms, ball, capsule and particle counts |
+| `?perf` | `window.__perf` without drawing anything extra (`?debug` implies it) |
 | `?mute` | Start with audio muted |
 | `?h=480` | Force the logical buffer height (HUD layout checks; below 440 the HUD overlays the playfield) |
 | `?boot` | Show the scaffold boot screen instead of the title |
 
-Dev hooks on `window.__scene` (dev builds): `name()` (top scene), `depth()`, `items()` (menu items with `cssX`/`cssY` click centres), `world()` (the running world), `flow`.
+Dev hooks on `window.__scene` (dev builds): `name()` (top scene), `depth()`, `items()` (menu items with `cssX`/`cssY` click centres), `world()` (the running world), `pause()` (CSS-px centre of the HUD pause button), `flow`. With `?perf` or `?debug`, `window.__perf()` returns the last one-second window (`fps`, `tps`, `sim`, `render`, `frame` ms and their maxima), entity counts, and `run`: totals since `window.__perf.reset()` (see `src/debug/overlay.ts`). `e2e/perf.spec.ts` asserts on it.
 
 ## Mobile requirements (from day one)
 

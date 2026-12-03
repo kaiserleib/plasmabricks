@@ -1,6 +1,8 @@
 export interface DebugFlags {
   /** FPS, tick time, entity counts, hitboxes. */
   readonly debug: boolean;
+  /** `window.__perf` without the overlay or hitboxes, so measuring doesn't add drawing. */
+  readonly perf: boolean;
   readonly seed: string | null;
   /** Force the logical buffer height, for HUD screenshots. */
   readonly h: number | null;
@@ -20,6 +22,7 @@ export function parseFlags(search: string, dev: boolean): DebugFlags {
   const seed = q.get('seed');
   return Object.freeze({
     debug: dev && q.has('debug'),
+    perf: dev && (q.has('perf') || q.has('debug')),
     seed: seed ? seed : null,
     h: dev ? num(q.get('h')) : null,
     mute: dev && q.has('mute'),
