@@ -1,5 +1,5 @@
 # T11 — Capsules and effects
-Status: todo
+Status: done
 Wave: 2 · Depends on: T04 · Blocks: T15
 
 ## Goal
@@ -24,10 +24,17 @@ Capsules drop from bricks, drift with the plasma, and grant the effects in desig
 Cache always drops; drop rate roughly matches over many seeded trials; fluid velocity moves a capsule; catching applies each effect; multiball triples balls and respects the cap; timers expire and emit; nothing drops outside play.
 
 ## Acceptance criteria
-- [ ] All eight capsules work with tests
-- [ ] build, test, lint pass; committed
+- [x] All eight capsules work with tests
+- [x] build, test, lint pass; committed
 
 ## Out of scope
 How paddle/ball react to effects (T08, T09 read `run.effects`). HUD timers (T13).
 
 ## Contract changes
+None. Notes for other tickets:
+- `src/game/capsules/index.ts` also exports `applyCapsule(w, kind)` and `pickCapsuleKind(w)` (debug tools, bots, tests).
+- Overcharge writes `world.paddle.energy = 1` on catch (the ticket asks for the refill; the paddle module owns the field otherwise).
+- Capsules keep falling and can be caught during `serve`; they freeze in `clear`/`over`. Effect timers only run in `play`.
+- `effectStarted` is emitted for the five timed effects only, not for barrier, life or multiball (`capsuleCollected` covers those).
+- When catch ends, stuck balls stay stuck; the player serves them.
+- The +50 score for a catch is the director's (T15), from `capsuleCollected`.
