@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plasmabricks — Levels</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 12px;
+        background: #100818;
+        color: #f8f8f8;
+        font:
+          13px/1.4 ui-monospace,
+          monospace;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 16px;
+      }
+      h2 {
+        margin: 20px 0 8px;
+        font-size: 14px;
+        color: #f8d850;
+      }
+      .hint {
+        color: #a0a8c0;
+        max-width: 760px;
+      }
+      .zone {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      figure {
+        margin: 0;
+        width: 240px;
+      }
+      canvas {
+        display: block;
+        width: 240px;
+        height: 400px;
+        border: 1px solid #5068a8;
+        image-rendering: pixelated;
+      }
+      figcaption {
+        margin-top: 4px;
+      }
+      figcaption span {
+        display: block;
+        color: #a0a8c0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Plasmabricks — Levels</h1>
+    <div class="hint">
+      All 20 layouts from <code>src/content/levels</code> at 1:1 playfield scale. Arrows are vents,
+      rings are vortices (arrowhead = spin), filled dots are bumpers; a dashed outline means the
+      device pulses. The dashed box on core levels is the space kept open for the boss. The line at
+      the bottom is the paddle.
+    </div>
+    <div id="zones"></div>
+    <script type="module" src="./levels.ts"></script>
+  </body>
+</html>
