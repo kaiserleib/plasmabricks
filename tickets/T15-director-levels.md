@@ -1,5 +1,5 @@
 # T15 — Director, rules and the 20 levels
-Status: todo
+Status: done
 Wave: 3 · Depends on: wave 2 · Blocks: T18
 
 ## Goal
@@ -28,11 +28,23 @@ The rules of a run (score, combo, lives, serve, clear, game over) and the whole 
 Level validation over `LEVELS`: 20 levels, ids unique, rows ≤ 18 × 12 chars, only known brick chars, ≥ 20 destructible bricks, devices inside the field, reachability flood-fill from the paddle area through empty cells reaches a neighbour of every destructible brick, boss levels keep the middle open. Rules: scoring with combo, combo reset on paddle, life loss, game over, clear with stars, victory on the last level, `autoAdvance`.
 
 ## Acceptance criteria
-- [ ] Rules implemented with tests
-- [ ] 20 validated levels with distinct character
-- [ ] build, test, lint pass; committed
+- [x] Rules implemented with tests
+- [x] 20 validated levels with distinct character
+- [x] build, test, lint pass; committed
 
 ## Out of scope
 Boss behavior (T17), menus (T16), balance by bot (T18).
 
 ## Contract changes
+None to the CONTRACT files or `GameEvents`. Additive only, inside Owns:
+- `src/content/tuning.ts`: new `TUNING` keys `capsuleScore`, `clearBonus`, `clearBonusPerLife`, `serveDelay`, `autoAdvanceDelay`, `noBallTimeout`, `starScoreFactor`.
+- `src/content/levels/index.ts` also exports `MAINFRAME_BATTERIES` (the four `P` cells of 4-5, from `zone4.ts`). New `build.ts` (`defineLevel`, `brickScoreSum`, `cellsOf`).
+- `src/game/director` exports `startLevel`, `autoAdvance(w, on)` and `levelScore(w)` (score gained on the current level, without the clear bonus).
+
+## Notes on rules the ticket left open
+- Stars are judged on the score gained in the level **before** the clear bonus; `levelCleared.score` is the run total including the bonus.
+- The clear bonus and capsule points go out as `scoreChanged` with `combo: 1` (the bonus at the field center).
+- Losing a life resets the combo. A clear is also detected in `serve` (last brick and last ball in the same tick).
+- `startLevel` on a world whose phase is `over` starts a fresh run (full lives, score 0).
+- `autoAdvance` stops after the last level (the run is won).
+- The reachability test treats every non-steel cell as passable and does not use the strip above row 0.

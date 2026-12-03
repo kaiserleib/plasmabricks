@@ -1,25 +1,11 @@
 import type { LevelDef } from './types';
+import { ZONE1 } from './zone1';
+import { ZONE2 } from './zone2';
+import { ZONE3 } from './zone3';
+import { ZONE4 } from './zone4';
 
 export type { DeviceDef, LevelDef } from './types';
+export { MAINFRAME_BATTERIES } from './zone4';
 
-/** Campaign order. T15 replaces this with the 20 campaign levels. */
-export const LEVELS: readonly LevelDef[] = [
-  {
-    id: 'test',
-    name: 'TEST PATTERN',
-    zone: 1,
-    rows: [
-      '............',
-      '.aaaaaaaaaa.',
-      '.bb2bPPb2bb.',
-      '.cccc##cccc.',
-      '.ddBddddBdd.',
-      '.eeeMeeMeee.',
-      '.ffKffffKff.',
-    ],
-    devices: [{ kind: 'vortex', x: 120, y: 200, spin: 1, radius: 40 }],
-    ballSpeed: 150,
-    song: 'zone1',
-    bg: 'zone1',
-  },
-];
+/** Campaign order: `1-1` … `4-5`, five levels a zone, the fifth a core. */
+export const LEVELS: readonly LevelDef[] = [...ZONE1, ...ZONE2, ...ZONE3, ...ZONE4];
