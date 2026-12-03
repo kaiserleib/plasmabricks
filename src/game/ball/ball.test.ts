@@ -148,6 +148,7 @@ describe('serve', () => {
   it('a stuck ball rides the paddle', () => {
     const w = setup();
     w.phase = 'serve';
+    w.phase = 'serve';
     const b = spawnStuckBall(w)!;
     b.stuckDx = 5;
     w.paddle.x = 60;
@@ -166,6 +167,7 @@ describe('serve', () => {
     w.phase = 'serve';
     const served = log(w, 'ballServed');
     const sounds = sfx(w);
+    w.phase = 'serve';
     const b = spawnStuckBall(w)!;
     tick(w);
     expect(served).toHaveLength(0);
@@ -185,6 +187,7 @@ describe('serve', () => {
 
   it('a jet serves too, a weak one does not', () => {
     const w = setup();
+    w.phase = 'serve';
     const b = spawnStuckBall(w)!;
     w.input.emit = 0.2;
     tick(w);
@@ -196,6 +199,7 @@ describe('serve', () => {
 
   it('the angle follows the offset and paddle velocity, never flatter than 30 degrees', () => {
     const w = setup();
+    w.phase = 'serve';
     const b = spawnStuckBall(w)!;
     b.stuckDx = w.paddle.w / 4;
     w.input.launch = true;
@@ -215,6 +219,7 @@ describe('serve', () => {
   it('serves slower while slow is on', () => {
     const w = setup();
     w.run.effects.slow = 5;
+    w.phase = 'serve';
     const b = spawnStuckBall(w)!;
     w.input.launch = true;
     tick(w);
@@ -354,6 +359,25 @@ describe('paddle', () => {
     expect(b.stuck).toBe(false);
     expect(served).toHaveLength(1);
     expect(b.vx).toBeGreaterThan(0);
+  });
+
+  it('a caught ball is let go when the catch effect ends, but a serve waits for the player', () => {
+    const w = setup();
+    w.run.effects.catch = 10;
+    const b = drop(w, 0);
+    expect(b.stuck).toBe(true);
+    run(w, 1);
+    expect(b.stuck).toBe(true);
+    w.run.effects.catch = 0;
+    tick(w);
+    expect(b.stuck).toBe(false);
+    expect(b.vy).toBeLessThan(0);
+
+    const w2 = setup();
+    w2.phase = 'serve';
+    const waiting = spawnStuckBall(w2)!;
+    run(w2, 3);
+    expect(waiting.stuck).toBe(true);
   });
 });
 
@@ -746,7 +770,7 @@ describe('flow coupling', () => {
     expect(speedOf(c)).toBeLessThan(115);
   });
 
-  it('speed stays inside the band over 60 s of random flow', () => {
+  it('speed never leaves the top of the band over 60 s of random flow', () => {
     const w = setup('band');
     let u = 0;
     let v = 0;
@@ -756,9 +780,7 @@ describe('flow coupling', () => {
       () => v,
     );
     const b = spawnBall(w, 120, 300, 60, -140)!;
-    const lo = 150 * TUNING.ballSpeedMin - 1e-6;
     const hi = 150 * TUNING.ballSpeedMax + 1e-6;
-    let min = Infinity;
     let max = 0;
     run(w, 60, () => {
       if (w.tick % 20 === 0) {
@@ -767,15 +789,36 @@ describe('flow coupling', () => {
       }
       // Keep it in play: a floor of sorts.
       if (b.y > 380 && b.vy > 0) b.vy = -b.vy;
-      const s = speedOf(b);
-      min = Math.min(min, s);
-      max = Math.max(max, s);
+      max = Math.max(max, speedOf(b));
     });
-    expect(min).toBeGreaterThanOrEqual(lo);
     expect(max).toBeLessThanOrEqual(hi);
-    // The flow really did push it to both ends of the band.
-    expect(min).toBeLessThan(150 * 0.8);
     expect(max).toBeGreaterThan(150 * 1.5);
+  });
+
+  it('a headwind stops and turns a ball: the floor of the band yields to braking', () => {
+    const w = setup('headwind');
+    stubFlow(
+      w,
+      () => 0,
+      () => -400,
+    );
+    const b = spawnBall(w, 120, 150, 0, 150)!;
+    run(w, 0.5);
+    expect(b.vy).toBeLessThan(-100);
+    expect(Math.abs(b.vx)).toBeLessThan(1);
+    expect(b.y).toBeLessThan(200);
+  });
+
+  it('a ball left slow in still plasma is back at the floor of the band within half a second', () => {
+    const w = setup('recover');
+    stubFlow(
+      w,
+      () => 0,
+      () => 0,
+    );
+    const b = spawnBall(w, 120, 150, 0, 10)!;
+    run(w, 0.5);
+    expect(speedOf(b)).toBeGreaterThanOrEqual(150 * TUNING.ballSpeedMin - 1e-6);
   });
 });
 
@@ -828,6 +871,7 @@ describe('bookkeeping', () => {
   it('draws without a sprite and with a trail', () => {
     const w = setup();
     spawnBall(w, 120, 300, 0, -150);
+    w.phase = 'serve';
     spawnStuckBall(w);
     run(w, 0.2);
     const calls: string[] = [];
@@ -920,8 +964,6 @@ describe('fuzz on the test level', () => {
             const base = 150 * (w.run.effects.slow > 0 ? BALL.slowFactor : 1);
             // Bumper kicks may overshoot the band until the next tick's regulation.
             expect(speedOf(b)).toBeLessThan(base * TUNING.ballSpeedMax + 81);
-            // `slow` may have run out after the ball moved this tick, so allow its band.
-            expect(speedOf(b)).toBeGreaterThan(150 * BALL.slowFactor * TUNING.ballSpeedMin - 1e-6);
           }
         }
       }
@@ -931,4 +973,60 @@ describe('fuzz on the test level', () => {
       expect(lost).toBeGreaterThan(0);
     }, 30_000);
   }
+});
+
+describe('ball: seeking after a dry spell', () => {
+  /** Keeps one ball rising up the left side from low down, over and over. */
+  function riseFor(w: World, seconds: number): Ball {
+    let b = spawnBall(w, 30, 320, 0, -150) as Ball;
+    run(w, seconds, () => {
+      if (!b.active || b.vy > 0 || b.y < 250) {
+        w.balls.clear();
+        b = spawnBall(w, 30, 320, 0, -150) as Ball;
+      }
+    });
+    w.balls.clear();
+    b = spawnBall(w, 30, 320, 0, -150) as Ball;
+    run(w, 0.25);
+    return b;
+  }
+
+  it('leaves the ball alone at first, then leans it toward the nearest brick', () => {
+    const w = setup();
+    // More than `few` bricks, all up and to the right.
+    for (let col = 6; col < 12; col++) {
+      setBrick(w, col, 0, brickTypeOf('a'));
+      setBrick(w, col, 1, brickTypeOf('a'));
+    }
+    expect(Math.abs(riseFor(w, 1).vx)).toBeLessThan(1);
+    const late = riseFor(w, BALL.seek.after + BALL.seek.ramp);
+    expect(late.vx).toBeGreaterThan(20);
+    expect(late.vy).toBeLessThan(0);
+  });
+
+  it('starts sooner when only a few bricks are left, and a break resets it', () => {
+    const w = setup();
+    setBrick(w, 10, 2, brickTypeOf('a'));
+    expect(riseFor(w, BALL.seek.afterFew + 1.5).vx).toBeGreaterThan(5);
+    w.events.emit('brickDestroyed', {
+      col: 0,
+      row: 0,
+      type: brickTypeOf('a'),
+      x: 0,
+      y: 0,
+      cause: 'ball',
+      ball: null,
+    });
+    expect(Math.abs(riseFor(w, 0.5).vx)).toBeLessThan(1);
+  });
+
+  it('steers for the opening, not at a brick behind steel', () => {
+    const w = setup();
+    // A steel deck over the left half with the only brick right above the ball, behind it.
+    for (let col = 0; col < 6; col++) setBrick(w, col, 8, brickTypeOf('#'));
+    setBrick(w, 1, 5, brickTypeOf('a'));
+    const b = riseFor(w, BALL.seek.afterFew + BALL.seek.ramp);
+    // Straight up would be into the steel; the way round is to the right.
+    expect(b.vx).toBeGreaterThan(20);
+  });
 });

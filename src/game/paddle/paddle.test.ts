@@ -172,7 +172,8 @@ describe('plasma energy', () => {
     const w = game.world;
     w.run.effects.overcharge = 10;
     w.input.emit = 1;
-    run(game, 5);
+    // Short of anything that ends the effect early (the jet serves the ball; losing it would).
+    run(game, 2);
     expect(w.paddle.energy).toBe(1);
     expect(w.paddle.emit).toBe(1);
   });

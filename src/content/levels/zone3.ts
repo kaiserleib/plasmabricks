@@ -8,7 +8,7 @@ export const ZONE3: readonly LevelDef[] = [
   defineLevel(3, {
     id: '3-1',
     name: 'LASER FAN',
-    ballSpeed: 185,
+    ballSpeed: 205,
     capsuleRate: 0.11,
     rows: [
       'ff...aa...ff',
@@ -31,7 +31,7 @@ export const ZONE3: readonly LevelDef[] = [
   defineLevel(3, {
     id: '3-2',
     name: 'BOOM BAZAAR',
-    ballSpeed: 188,
+    ballSpeed: 208,
     capsuleRate: 0.11,
     rows: [
       'fff.aaaa.fff',
@@ -56,7 +56,7 @@ export const ZONE3: readonly LevelDef[] = [
   defineLevel(3, {
     id: '3-3',
     name: 'NEON SKYLINE',
-    ballSpeed: 192,
+    ballSpeed: 211,
     capsuleRate: 0.1,
     rows: [
       '............',
@@ -81,7 +81,7 @@ export const ZONE3: readonly LevelDef[] = [
   defineLevel(3, {
     id: '3-4',
     name: 'VORTEX VAULT',
-    ballSpeed: 195,
+    ballSpeed: 214,
     capsuleRate: 0.1,
     rows: [
       '#fff#..#aaa#',
@@ -106,7 +106,7 @@ export const ZONE3: readonly LevelDef[] = [
     id: '3-5',
     name: 'STROBE SHRINE',
     boss: 'strobe',
-    ballSpeed: 198,
+    ballSpeed: 217,
     capsuleRate: 0.11,
     rows: [
       'afafaffafafa',

@@ -15,7 +15,7 @@ Inspirations: the fluid-driven ball of the lost freeware game Plasma Pong, and t
 
 - Portrait, 240×400 logical px playfield, HUD in bands above/below when the screen is tall (same display rules as Captain Blastroid).
 - **Touch:** floating stick, appears where the thumb lands. Stick x → paddle velocity. Stick y → plasma: up = **jet** (blow plasma upward from the paddle), down = **intake** (pull plasma, and the ball, toward the paddle). Deflection = strength. A quick tap serves the ball.
-- **Mouse:** paddle follows the pointer's x. Pointer y relative to a neutral line (y = 300 playfield px) sets the plasma: above the line jets, harder the higher; below it intakes. Click serves. Holding the mouse button doubles as full jet for players who don't want to aim with y.
+- **Mouse:** paddle follows the pointer's x. Pointer y sets the plasma: above y = 270 playfield px it jets, harder the higher (full at 170); below the paddle line (y > 362) it intakes. The band in between, where a pointer rests while tracking the ball, is neutral. Click serves. Holding the mouse button doubles as full jet for players who don't want to aim with y.
 - **Keys:** ←/→ or A/D move; ↑/W jet, ↓/S intake; Space/Enter serves; Esc/P pauses.
 - A served ball also launches on the first jet.
 
@@ -30,8 +30,10 @@ Inspirations: the fluid-driven ball of the lost freeware game Plasma Pong, and t
 
 ## The ball
 
-- Radius 3. Each level has a base speed (150 px/s on level 1 rising to ~215 px/s).
-- **Flow coupling:** each tick the ball's velocity is pulled toward the local fluid velocity (drag coefficient ≈ 2.2/s), so a full jet visibly lifts and bends it. Speed is kept within 0.7×–1.7× the base speed, and it relaxes back toward base speed (≈ 0.8/s) so it never stalls or runs away.
+- Radius 3. Each level has a base speed (175 px/s on level 1 rising to 232 px/s on the last).
+- **Flow coupling:** each tick the ball's velocity is pulled toward the local fluid velocity (drag coefficient ≈ 2.2/s), so a full jet visibly lifts and bends it. Speed never exceeds 1.7× the base speed and relaxes back toward it (≈ 0.8/s). The lower bound (0.7×) is soft: a headwind may slow the ball right down and turn it, and it picks its speed back up within half a second once the wind lets go.
+- **Jet lift:** on top of the fluid, a ball inside the jet's cone above the paddle is pushed up directly (strongest right over the nozzle, fading out ~170 px up and toward the cone's edge; grows with throttle squared). A full jet under a falling ball stops it and sends it back up without a paddle touch, which is how combos are kept alive. Half throttle is only a soft updraft.
+- **No dry spells:** after 5 s without damaging anything, a rising ball starts to bend gently toward the nearest breakable brick (or the core), harder the longer the drought lasts. The last few bricks never take forever.
 - **Never boring:** if the ball's vertical speed stays under 25 px/s for 1.5 s, it gets a gentle nudge toward the nearest brick row or the paddle. No infinite horizontal loops.
 - **Paddle bounce:** the outgoing angle depends on where it hits (center = straight up, edges = ±65°), plus a share of paddle velocity. A ball can't be trapped below the paddle top.
 - **Bricks:** swept circle-vs-lattice collision; one brick damaged per bounce (fire balls pierce).
@@ -66,7 +68,7 @@ Destroyed bricks drop a capsule 12% of the time (level-tunable; caches always). 
 | Barrier | B | A neon floor that saves one ball |
 | Slow | S | Balls move at 70% speed for 10 s |
 | Fire | F | Balls pierce bricks for 8 s |
-| Catch | C | Balls stick to the paddle for 15 s; tap or jet to serve |
+| Catch | C | Balls stick to the paddle for 15 s; tap or jet to serve. A ball still held when it ends is let go |
 | Life | ♥ | +1 life (max 5), rare |
 
 ## Devices
@@ -104,7 +106,7 @@ A core is a machine that floats among the bricks, takes ball hits, and fights ba
 3. **Strobe** (3-5): blinks between three sockets; only vulnerable while lit; flanked by bumpers.
 4. **Mainframe** (4-5): three phases; rebuilds brick rows, runs paired vents that reverse, shielded until its plasma-cell batteries are broken.
 
-Cores have HP bars, flash when hit, and die in a big dye burst. Defeating the zone 4 core wins the campaign.
+Cores have HP bars, flash when hit, and die in a big dye burst. Killing the core clears the level: the bricks still standing blow up with it (and score), plus a 1000 point bonus. Defeating the zone 4 core wins the campaign.
 
 ## Menus and meta
 

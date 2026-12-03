@@ -13,8 +13,28 @@ export const BALL = {
    * plasma leaves the ball at its base speed.
    */
   gripFlow: 120,
+  /**
+   * The jet's direct push on a ball in the cone above the paddle (on top of what
+   * the plasma does to it). `accel` px/s² at full throttle right over the nozzle,
+   * ∝ emit^curve, fading linearly to 0 at `reach` px up. The cone is the paddle's
+   * width plus `margin` px a side, widening by `spread` px per px of height.
+   */
+  jetLift: {
+    accel: 1100,
+    curve: 2,
+    reach: 170,
+    margin: 10,
+    spread: 0.2,
+    overcharge: 1.4,
+    /** How firmly the blast holds the ball against the plasma's sideways shove (0 = not at all). */
+    hold: 5,
+  },
+  /** px/s²: how fast a ball slowed below the speed band is brought back up to its floor. */
+  minRecover: 500,
   /** 1/s: how fast the speed relaxes back to the base speed. */
   relax: 0.8,
+  /** 1/s: the same for a ball below the base speed that nothing is holding back. */
+  relaxUp: 2.5,
 
   /** 1/s: share of the ball's velocity pushed into the plasma (0.06 per tick at 60 Hz). */
   stir: 3.6,
@@ -37,6 +57,15 @@ export const BALL = {
   serveLean: 8,
   /** px the ball's underside may already be below the paddle top and still bounce. */
   paddleGrace: 2,
+
+  /**
+   * No level drags: after `after` seconds without a brick breaking (or a core being
+   * hit) every ball rising above `maxY` leans toward the nearest thing left to
+   * break, turning at up to `turn` rad/s once `ramp` more seconds have passed.
+   * A brick with no steel in the way is preferred. With `few` bricks or fewer left it
+   * starts after `afterFew` seconds instead.
+   */
+  seek: { after: 5, ramp: 4, turn: 2.2, maxY: 330, few: 10, afterFew: 2.5 },
 
   /** Anti-stall: |vy| under `stallVy` px/s for `stallTime` s gets a vertical kick. */
   stallVy: 25,

@@ -11,6 +11,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "test": "vitest run",
+    "test:sim": "SIM=1 vitest run tests/sim/campaign.test.ts",
+    "balance": "BALANCE=1 vitest run tests/sim/balance.test.ts --silent=false",
+    "probe": "PROBE=1 vitest run tests/sim/probe.test.ts --silent=false",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "e2e": "playwright test -c e2e/playwright.config.ts"

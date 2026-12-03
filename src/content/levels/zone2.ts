@@ -12,7 +12,7 @@ export const ZONE2: readonly LevelDef[] = [
   defineLevel(2, {
     id: '2-1',
     name: 'LAGOON DRIFT',
-    ballSpeed: 168,
+    ballSpeed: 190,
     capsuleRate: 0.12,
     rows: [
       '............',
@@ -36,10 +36,9 @@ export const ZONE2: readonly LevelDef[] = [
   defineLevel(2, {
     id: '2-2',
     name: 'STEEL CANAL',
-    ballSpeed: 171,
+    ballSpeed: 193,
     capsuleRate: 0.12,
     rows: [
-      'dddddddddddd',
       'd2d2dKKd2d2d',
       'dddd....dddd',
       'eee#....#eee',
@@ -56,7 +55,7 @@ export const ZONE2: readonly LevelDef[] = [
   defineLevel(2, {
     id: '2-3',
     name: 'CHROME PALM',
-    ballSpeed: 175,
+    ballSpeed: 196,
     capsuleRate: 0.12,
     rows: [
       '..dd....dd..',
@@ -77,7 +76,7 @@ export const ZONE2: readonly LevelDef[] = [
   defineLevel(2, {
     id: '2-4',
     name: 'TIDAL GATE',
-    ballSpeed: 178,
+    ballSpeed: 199,
     capsuleRate: 0.11,
     rows: [
       'eeeeeeeeeeee',
@@ -85,7 +84,7 @@ export const ZONE2: readonly LevelDef[] = [
       'ddddKddKdddd',
       'dddddddddddd',
       '............',
-      '##.##..##.##',
+      '##..#..#..##',
       '............',
       '.ff..PP..ff.',
       '.ff..ff..ff.',
@@ -101,7 +100,7 @@ export const ZONE2: readonly LevelDef[] = [
     id: '2-5',
     name: 'DEEP UNDERTOW',
     boss: 'undertow',
-    ballSpeed: 181,
+    ballSpeed: 202,
     capsuleRate: 0.12,
     rows: [
       'e2e2eeee2e2e',

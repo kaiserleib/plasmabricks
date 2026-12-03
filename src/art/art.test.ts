@@ -5,7 +5,7 @@ import { getSpriteEntry, type GridSpriteEntry } from '../gfx/sprite';
 import { over, paint } from './grid';
 import './index';
 
-// [id, w, h, frames]: the sprite contract from docs/art-direction.md (cores are T17's).
+// [id, w, h, frames]: the sprite contract from docs/art-direction.md (cores are T17's, src/art/cores.sprites.ts).
 const CONTRACT: readonly (readonly [string, number, number, number])[] = [
   ['brick_pink', 20, 12, 1],
   ['brick_orange', 20, 12, 1],
@@ -36,6 +36,11 @@ const CONTRACT: readonly (readonly [string, number, number, number])[] = [
   ['device_vent', 12, 12, 4],
   ['device_vortex', 16, 16, 4],
   ['device_bumper', 14, 14, 2],
+  // Cores: one row of animation frames per phase tint.
+  ['core_sunspot', 40, 28, 4],
+  ['core_undertow', 40, 28, 12],
+  ['core_strobe', 24, 28, 4],
+  ['core_mainframe', 40, 28, 6],
 ];
 
 const ICONS = [

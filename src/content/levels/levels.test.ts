@@ -10,6 +10,7 @@ import {
   WORLD_W,
 } from '../../sim/types';
 import { BRICKS, brickTypeOf } from '../bricks';
+import { DEVICES } from '../devices';
 import { TUNING } from '../tuning';
 import { brickScoreSum } from './build';
 import { LEVELS, MAINFRAME_BATTERIES, type DeviceDef, type LevelDef } from './index';
@@ -117,9 +118,9 @@ describe('campaign', () => {
     }
   });
 
-  it('ramps difficulty: ball speed 150 → 215, capsule rate 0.14 → 0.09', () => {
-    expect(LEVELS[0]!.ballSpeed).toBe(150);
-    expect(LEVELS.at(-1)!.ballSpeed).toBe(215);
+  it('ramps difficulty: ball speed 175 → 232, capsule rate 0.14 → 0.09', () => {
+    expect(LEVELS[0]!.ballSpeed).toBe(175);
+    expect(LEVELS.at(-1)!.ballSpeed).toBe(232);
     for (let i = 1; i < LEVELS.length; i++)
       expect(LEVELS[i]!.ballSpeed, LEVELS[i]!.id).toBeGreaterThan(LEVELS[i - 1]!.ballSpeed);
     expect(LEVELS[0]!.capsuleRate).toBe(0.14);
@@ -184,8 +185,9 @@ describe.each(LEVELS.map((l) => [l.id, l] as const))('level %s', (_id, level) =>
     expect(destructibles(level).length).toBeGreaterThanOrEqual(20);
     const sum = brickScoreSum(level.rows);
     expect(level.starScore).toBeDefined();
-    expect(level.starScore! / sum).toBeGreaterThan(TUNING.starScoreFactor - 0.1);
-    expect(level.starScore! / sum).toBeLessThan(TUNING.starScoreFactor + 0.1);
+    const star = level.starScore! - (level.boss ? TUNING.coreStarBonus : 0);
+    expect(star / sum).toBeGreaterThan(TUNING.starScoreFactor - 0.1);
+    expect(star / sum).toBeLessThan(TUNING.starScoreFactor + 0.1);
   });
 
   it('can be cleared: no brick is sealed behind steel', () => {
@@ -211,6 +213,31 @@ describe.each(LEVELS.map((l) => [l.id, l] as const))('level %s', (_id, level) =>
       if (d.kind === 'vent') expect(d.dir, where).toBeDefined();
       if (d.kind === 'vortex') expect(d.spin, where).toBeDefined();
       expect(d.on === undefined, where).toBe(d.off === undefined);
+    }
+  });
+
+  it('has no more devices than the game builds, and none blowing from inside a brick', () => {
+    const devices = level.devices ?? [];
+    expect(devices.length).toBeLessThanOrEqual(DEVICES.max);
+    // The solver discards a force applied in a solid cell.
+    const inBrick = (x: number, y: number): boolean =>
+      typeAt(level, Math.floor(x / BRICK_W), Math.floor((y - BRICK_TOP) / BRICK_H)) !== 0;
+    for (const d of devices) {
+      const where = `${d.kind} at ${d.x},${d.y}`;
+      if (d.kind === 'vent') {
+        const dir = d.dir ?? 0;
+        const mx = d.x + Math.cos(dir) * DEVICES.vent.mouth;
+        const my = d.y + Math.sin(dir) * DEVICES.vent.mouth;
+        expect(inBrick(mx, my), `${where}: mouth`).toBe(false);
+      } else if (d.kind === 'vortex') {
+        const ring = (d.radius ?? DEVICES.vortex.radius) * DEVICES.vortex.ring;
+        for (let i = 0; i < DEVICES.vortex.points; i++) {
+          const a = (i / DEVICES.vortex.points) * Math.PI * 2;
+          const px = d.x + Math.cos(a) * ring;
+          const py = d.y + Math.sin(a) * ring;
+          expect(inBrick(px, py), `${where}: ring point ${i}`).toBe(false);
+        }
+      }
     }
   });
 

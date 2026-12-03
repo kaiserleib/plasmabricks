@@ -250,7 +250,7 @@ export const STROBE = {
 export const MAINFRAME = {
   def: {
     id: 'mainframe',
-    hp: 24,
+    hp: 18,
     hw: 20,
     hh: 14,
     sprite: 'core_mainframe',

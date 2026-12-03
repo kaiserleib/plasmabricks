@@ -47,20 +47,20 @@ describe('stick curves', () => {
 });
 
 describe('mouse emit curve', () => {
-  it('has a ±12 px dead band around y = 300', () => {
+  it('is neutral from y = 270 down to just below the paddle line', () => {
+    expect(mouseEmit(270)).toBe(0);
     expect(mouseEmit(300)).toBe(0);
-    expect(mouseEmit(288)).toBe(0);
-    expect(mouseEmit(312)).toBe(0);
-    expect(mouseEmit(287)).toBeGreaterThan(0);
-    expect(mouseEmit(313)).toBeLessThan(0);
+    expect(mouseEmit(362)).toBe(0);
+    expect(mouseEmit(269)).toBeGreaterThan(0);
+    expect(mouseEmit(363)).toBeLessThan(0);
   });
 
-  it('jets to 1 at y <= 180 and intakes to -1 at y >= 380', () => {
-    expect(mouseEmit(234)).toBeCloseTo(0.5);
-    expect(mouseEmit(180)).toBe(1);
+  it('jets to 1 at y <= 170 and intakes to -1 at y >= 394', () => {
+    expect(mouseEmit(220)).toBeCloseTo(0.5);
+    expect(mouseEmit(170)).toBe(1);
     expect(mouseEmit(0)).toBe(1);
-    expect(mouseEmit(346)).toBeCloseTo(-0.5);
-    expect(mouseEmit(380)).toBe(-1);
+    expect(mouseEmit(378)).toBeCloseTo(-0.5);
+    expect(mouseEmit(394)).toBe(-1);
     expect(mouseEmit(400)).toBe(-1);
   });
 });

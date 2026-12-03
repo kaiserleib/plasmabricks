@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { LevelDef } from '../content/levels';
+import { LEVELS, type LevelDef } from '../content/levels';
 import type { ScenePointer } from '../engine/scene';
 import { createDefaultSave, normalize } from '../meta';
 import {
@@ -8,7 +8,6 @@ import {
   isLevelUnlocked,
   pageOfLevel,
   playTarget,
-  standInCampaign,
   totalStars,
   unlockedCount,
   zoneInfo,
@@ -211,10 +210,11 @@ describe('logo', () => {
   });
 });
 
-const TWENTY = standInCampaign(20);
+const TWENTY = LEVELS;
 
 describe('campaign flow', () => {
-  it('stand-in campaign: five levels per zone with ids 1-1..4-5', () => {
+  it('the campaign: five levels per zone with ids 1-1..4-5', () => {
+    expect(TWENTY).toHaveLength(20);
     expect(TWENTY.map((l) => l.id).slice(0, 6)).toEqual(['1-1', '1-2', '1-3', '1-4', '1-5', '2-1']);
     expect(TWENTY[19]).toMatchObject({ id: '4-5', zone: 4, bg: 'zone4' });
   });

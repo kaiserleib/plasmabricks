@@ -650,7 +650,7 @@ describe('mainframe', () => {
         if (brickAt(w.bricks, col, MAINFRAME.rebuildRow) === chrome) n++;
       return n;
     };
-    hitTimes(w, s, 15);
+    hitTimes(w, s, Math.ceil((MAINFRAME.def.hp * 2) / 3) - 1);
     stepDry(w, 25);
     expect(s.phase).toBe(1);
     expect(row()).toBe(0);

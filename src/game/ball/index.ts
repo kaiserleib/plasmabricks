@@ -1,4 +1,5 @@
 import { BALL } from '../../content/ball';
+import { BRICKS } from '../../content/bricks';
 import { TUNING } from '../../content/tuning';
 import { clamp } from '../../engine/math';
 import { CYAN, ORANGE, WHITE } from '../../gfx/palette';
@@ -8,6 +9,7 @@ import { brickAt, brickLeft, brickTop, colAt, damageBrick, rowAt } from '../../s
 import {
   BRICK_COLS,
   BRICK_H,
+  BRICK_ROWS,
   BRICK_W,
   WORLD_H,
   WORLD_W,
@@ -54,6 +56,116 @@ function extraOf(b: Ball): Extra {
     e.trailN = 0;
   }
   return e;
+}
+
+/** Seconds since anything was broken, per world: drives the seek. */
+const dry = new WeakMap<World, { t: number; core: boolean }>();
+
+let seekX = 0;
+let seekY = 0;
+
+/** Steel on the straight line between two points: a target behind it is no use to steer at. */
+function walled(w: World, x0: number, y0: number, x1: number, y1: number): boolean {
+  const g = w.bricks;
+  const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (BRICK_H / 2));
+  for (let i = 1; i < n; i++) {
+    const k = i / n;
+    const def = BRICKS[brickAt(g, colAt(x0 + (x1 - x0) * k), rowAt(y0 + (y1 - y0) * k))];
+    if (def?.indestructible) return true;
+  }
+  return false;
+}
+
+/** How much farther away a brick behind steel counts, px²: any brick in plain view wins. */
+const WALLED = 1e7;
+
+/**
+ * Finds the nearest destructible brick, preferring one with no steel in the way, or
+ * failing that a core's body. Fills `seekX/Y`.
+ */
+function findSeekTarget(w: World, b: Ball): boolean {
+  const g = w.bricks;
+  let best = Infinity;
+  // A core that has been hurt is open, and it is the level: go for it before its bricks.
+  if (dry.get(w)?.core) {
+    for (let i = 0; i < w.colliders.length; i++) {
+      const c = w.colliders[i] as Collider;
+      if (!c.active || c.shape !== 'box') continue;
+      const d = (c.x - b.x) * (c.x - b.x) + (c.y - b.y) * (c.y - b.y);
+      if (d < best) {
+        best = d;
+        seekX = c.x;
+        seekY = c.y;
+      }
+    }
+    if (best < Infinity) return true;
+  }
+  if (g.remaining > 0) {
+    for (let row = 0; row < BRICK_ROWS; row++) {
+      for (let col = 0; col < BRICK_COLS; col++) {
+        const def = BRICKS[g.type[col + row * BRICK_COLS] as number];
+        if (!def || def.indestructible) continue;
+        const x = brickLeft(col) + BRICK_W / 2;
+        const y = brickTop(row) + BRICK_H / 2;
+        let d = (x - b.x) * (x - b.x) + (y - b.y) * (y - b.y);
+        if (d >= best) continue;
+        if (walled(w, b.x, b.y, x, y)) d += WALLED;
+        if (d < best) {
+          best = d;
+          seekX = x;
+          seekY = y;
+        }
+      }
+    }
+    // Every brick is behind steel: head for an opening that has the nearest one in view.
+    if (best >= WALLED) {
+      const tx = seekX;
+      const ty = seekY;
+      let via = Infinity;
+      for (let row = 0; row < BRICK_ROWS; row++) {
+        for (let col = 0; col < BRICK_COLS; col++) {
+          if (g.type[col + row * BRICK_COLS] !== 0) continue;
+          const x = brickLeft(col) + BRICK_W / 2;
+          const y = brickTop(row) + BRICK_H / 2;
+          const d = Math.hypot(x - b.x, y - b.y) + Math.hypot(x - tx, y - ty);
+          if (d >= via || walled(w, b.x, b.y, x, y) || walled(w, x, y, tx, ty)) continue;
+          via = d;
+          seekX = x;
+          seekY = y;
+        }
+      }
+    }
+  } else {
+    for (let i = 0; i < w.colliders.length; i++) {
+      const c = w.colliders[i] as Collider;
+      if (!c.active || c.shape !== 'box') continue;
+      const d = (c.x - b.x) * (c.x - b.x) + (c.y - b.y) * (c.y - b.y);
+      if (d < best) {
+        best = d;
+        seekX = c.x;
+        seekY = c.y;
+      }
+    }
+  }
+  return best < Infinity;
+}
+
+/** Turns the ball's velocity toward the seek target by at most `maxTurn` radians. */
+function seek(w: World, b: Ball, maxTurn: number): void {
+  if (!findSeekTarget(w, b)) return;
+  const tx = seekX - b.x;
+  const ty = seekY - b.y;
+  // Signed angle from the velocity to the target direction.
+  const cross = b.vx * ty - b.vy * tx;
+  const dot = b.vx * tx + b.vy * ty;
+  let a = Math.atan2(cross, dot);
+  if (a > maxTurn) a = maxTurn;
+  else if (a < -maxTurn) a = -maxTurn;
+  const cos = Math.cos(a);
+  const sin = Math.sin(a);
+  const vx = b.vx * cos - b.vy * sin;
+  b.vy = b.vx * sin + b.vy * cos;
+  b.vx = vx;
 }
 
 /** The speed the ball relaxes to: the level's, scaled down while `slow` runs. */
@@ -105,7 +217,9 @@ function ride(w: World, b: Ball): void {
   b.y = p.y - p.h / 2 - b.r;
   b.vx = 0;
   b.vy = 0;
-  if (w.input.launch || w.input.emit > BALL.serveEmit) serve(w, b);
+  // A ball caught mid-play is let go when the catch effect runs out; only the serve waits.
+  const expired = w.phase === 'play' && w.run.effects.catch <= 0;
+  if (w.input.launch || w.input.emit > BALL.serveEmit || expired) serve(w, b);
 }
 
 // --- Brick lattice ---------------------------------------------------------
@@ -423,10 +537,41 @@ function fly(w: World, b: Ball, dt: number): void {
   // band forever), so the ball's own share of the drag fades out with the flow.
   const u = fluid.sampleU(b.x, b.y);
   const v = fluid.sampleV(b.x, b.y);
+  const vx0 = b.vx;
+  const vy0 = b.vy;
   const pull = BALL.drag * dt;
   const grip = Math.min(1, Math.hypot(u, v) / BALL.gripFlow);
-  b.vx += (u - b.vx * grip) * pull;
+
+  // The nozzle's blast acts on the ball itself. The plasma alone shoulders a falling
+  // ball aside (the head of a plume spreads), which reads as the jet failing; in the
+  // cone the blast wins and the plasma's sideways shove is held back.
+  const p = w.paddle;
+  let hold = 0;
+  if (p.emit > 0) {
+    const L = BALL.jetLift;
+    const h = p.y - p.h / 2 - b.y;
+    const side = Math.abs(b.x - p.x) - p.w / 2;
+    const edge = L.margin + h * L.spread;
+    if (h > 0 && h < L.reach && side < edge) {
+      const boost = w.run.effects.overcharge > 0 ? L.overcharge : 1;
+      // Full strength over the paddle, fading to nothing at the cone's edge and its top.
+      const k = (side > 0 ? 1 - side / edge : 1) * (1 - h / L.reach);
+      const e = Math.pow(p.emit, L.curve);
+      b.vy -= L.accel * e * boost * k * dt;
+      hold = Math.min(1, k * e * L.hold);
+    }
+  }
+  b.vx += (u - b.vx * grip) * pull * (1 - hold);
   b.vy += (v - b.vy * grip) * pull;
+
+  const since = dry.get(w)?.t ?? 0;
+  // Only on the way up: a falling ball is the player's to deal with.
+  // The fewer bricks are left, the sooner it starts: the endgame is where levels drag.
+  const few = w.bricks.remaining <= BALL.seek.few;
+  const after = few ? BALL.seek.afterFew : BALL.seek.after;
+  if (since > after && b.vy < 0 && b.y < BALL.seek.maxY) {
+    seek(w, b, Math.min(1, (since - after) / BALL.seek.ramp) * BALL.seek.turn * dt);
+  }
 
   let speed = Math.hypot(b.vx, b.vy);
   if (speed < 1e-6) {
@@ -434,8 +579,20 @@ function fly(w: World, b: Ball, dt: number): void {
     b.vy = -1;
     speed = 1;
   }
-  let target = clamp(speed, base * TUNING.ballSpeedMin, base * TUNING.ballSpeedMax);
-  target += (base - target) * (1 - Math.exp(-BALL.relax * dt));
+  // The floor of the band gives way to anything braking the ball: snapping a slowed
+  // ball back to it would undo every push against its motion, and a jet could then
+  // only ever turn a falling ball sideways, never stop it.
+  const lo = base * TUNING.ballSpeedMin;
+  const braked = (b.vx - vx0) * vx0 + (b.vy - vy0) * vy0 < 0;
+  let target =
+    speed >= lo
+      ? Math.min(speed, base * TUNING.ballSpeedMax)
+      : braked
+        ? speed
+        : Math.min(lo, speed + BALL.minRecover * dt);
+  // A slowed ball gets its pace back quicker than a fast one sheds it, unless it is being braked.
+  const relax = target < base && !braked ? BALL.relaxUp : BALL.relax;
+  target += (base - target) * (1 - Math.exp(-relax * dt));
 
   if (Math.abs(b.vy) * (target / speed) < BALL.stallVy) ex.stall += dt;
   else ex.stall = 0;
@@ -474,6 +631,8 @@ function fly(w: World, b: Ball, dt: number): void {
 
 function update(w: World, dt: number): void {
   const live = w.phase === 'serve' || w.phase === 'play';
+  const d = dry.get(w);
+  if (d && w.phase === 'play') d.t += dt;
   const items = w.balls.items;
   // Balls spawned during the walk (prisms, multiball) land past `n` and start next tick.
   const n = w.balls.count;
@@ -521,6 +680,30 @@ function draw(w: World, r: Renderer, alpha: number): void {
 
 export const ballModule: GameModule = {
   name: 'ball',
+  init(w) {
+    const d = { t: 0, core: false };
+    dry.set(w, d);
+    const wet = (): void => {
+      d.t = 0;
+    };
+    w.events.on('brickDestroyed', wet);
+    w.events.on('brickHit', (e) => {
+      // Steel doesn't count: a ball rattling in a steel pocket is exactly the drag to end.
+      if (e.hpLeft >= 0) d.t = 0;
+    });
+    w.events.on('bossHit', () => {
+      d.t = 0;
+      d.core = true;
+    });
+    w.events.on('bossDefeated', () => {
+      d.core = false;
+    });
+    w.events.on('levelStarted', () => {
+      d.t = 0;
+      d.core = false;
+    });
+    w.events.on('lifeLost', wet);
+  },
   systems: [{ name: 'ball', update }],
   layers: [{ name: 'balls', z: 60, draw }],
 };

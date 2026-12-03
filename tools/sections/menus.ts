@@ -5,12 +5,10 @@ import { VOID } from '../../src/gfx/palette';
 import { LevelSelectScene } from '../../src/scenes/LevelSelectScene';
 import { SettingsOverlay } from '../../src/scenes/SettingsOverlay';
 import { TitleScene } from '../../src/scenes/TitleScene';
-import { setCampaignOverride, standInCampaign } from '../../src/ui';
 import { el, pixelCanvas, registerGallerySection } from '../galleryRegistry';
 
 // The menu screens, drawn by the real scenes (display only: nothing here takes input).
 registerGallerySection('Menus', (root, g) => {
-  setCampaignOverride(standInCampaign(20));
   const levels = new LevelSelectScene();
   levels.enter(7);
   const screens: [string, Scene][] = [
@@ -33,5 +31,4 @@ registerGallerySection('Menus', (root, g) => {
       v.scene.render(v.r, 1);
     }
   });
-  return () => setCampaignOverride(null);
 });

@@ -226,6 +226,9 @@ export const paddleModule: GameModule = {
       w.paddle.energy = 1;
       s.depleted = false;
       s.idle = PADDLE.rechargeDelay;
+      // The scene silences the whoosh over the results screen; a throttle still held
+      // into the next level has to be announced again.
+      s.sent = 0;
     });
   },
   systems: [{ name: 'paddle', update }],
