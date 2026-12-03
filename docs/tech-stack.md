@@ -32,6 +32,7 @@ URL flags (dev builds only, except `?seed`):
 | `?debug` | Draw hitboxes (bricks, paddle, balls, capsules, colliders) and the perf readout: FPS, ticks/s, plasma quality, sim / render / frame ms, ball, capsule and particle counts |
 | `?perf` | `window.__perf` without drawing anything extra (`?debug` implies it) |
 | `?mute` | Start with audio muted |
+| `?demo` | Preview the web demo: only zone 1 is playable, later zones read "FULL GAME ON IOS AND ANDROID". The Pages workflow ships it with `VITE_WEB_DEMO=1`; the native shell ignores it (`demoLevelCount` in `src/ui/campaign.ts`) |
 | `?h=480` | Force the logical buffer height (HUD layout checks; below 440 the HUD overlays the playfield) |
 | `?boot` | Show the scaffold boot screen instead of the title |
 

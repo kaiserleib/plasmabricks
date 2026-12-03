@@ -91,4 +91,12 @@ describe('flags', () => {
     expect(parseFlags('?perf', true)).toMatchObject({ perf: true, debug: false });
     expect(parseFlags('?perf&debug', false)).toMatchObject({ perf: false, debug: false });
   });
+
+  it('demo mode comes from the build, or from ?demo in dev', () => {
+    expect(parseFlags('', true).demo).toBe(false);
+    expect(parseFlags('?demo', true).demo).toBe(true);
+    expect(parseFlags('?demo', false).demo).toBe(false);
+    // A web build made with VITE_WEB_DEMO=1 ships as the demo.
+    expect(parseFlags('', false, true).demo).toBe(true);
+  });
 });

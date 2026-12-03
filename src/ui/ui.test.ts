@@ -5,6 +5,7 @@ import { createDefaultSave, normalize } from '../meta';
 import {
   afterClear,
   debugSave,
+  demoLevelCount,
   isLevelUnlocked,
   pageOfLevel,
   playTarget,
@@ -243,6 +244,20 @@ describe('campaign flow', () => {
     expect(playTarget(0, 20)).toBe(0);
     expect(playTarget(NaN, 20)).toBe(0);
     expect(playTarget(3, 1)).toBe(0);
+  });
+
+  it('the web demo is zone 1 only; the native app and other builds are the full game', () => {
+    expect(demoLevelCount(TWENTY, false, false)).toBe(20);
+    expect(demoLevelCount(TWENTY, true, false)).toBe(5);
+    expect(demoLevelCount(TWENTY, true, true)).toBe(20);
+    expect(demoLevelCount(TWENTY, false, true)).toBe(20);
+    expect(demoLevelCount(TWENTY.slice(0, 3), true, false)).toBe(3);
+    expect(demoLevelCount([], true, false)).toBe(0);
+    // A save with later zones unlocked still can't launch them.
+    const n = demoLevelCount(TWENTY, true, false);
+    expect(playTarget(20, n)).toBe(4);
+    expect(isLevelUnlocked(4, 20, n)).toBe(true);
+    expect(isLevelUnlocked(5, 20, n)).toBe(false);
   });
 
   it('locks levels past the unlocked count', () => {

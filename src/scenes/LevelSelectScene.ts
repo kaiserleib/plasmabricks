@@ -5,6 +5,7 @@ import type { Renderer } from '../gfx/renderer';
 import { getSave } from '../meta';
 import {
   campaign,
+  DEMO_LINE,
   DIM,
   dim,
   drawBigText,
@@ -17,6 +18,7 @@ import {
   ITEM,
   MenuScene,
   pageOfLevel,
+  playableCount,
   playTarget,
   rampBands,
   sfx,
@@ -36,6 +38,8 @@ const SWIPE_DIST = 28;
 /** Four zone pages of five level tiles; swipe, arrows or the side buttons turn the page. */
 export class LevelSelectScene extends MenuScene {
   private levels: readonly LevelDef[] = [];
+  /** Levels that can be launched: fewer than `levels` in the web demo. */
+  private playable = 0;
   private pages: ZonePage[] = [];
   private page = 0;
   private top = 0;
@@ -54,8 +58,9 @@ export class LevelSelectScene extends MenuScene {
   override enter(data?: unknown): void {
     this.levels = campaign();
     this.pages = zonePages(this.levels);
+    this.playable = playableCount(this.levels);
     const unlocked = getSave().progress.unlocked;
-    const focus = typeof data === 'number' ? data : playTarget(unlocked, this.levels.length);
+    const focus = typeof data === 'number' ? data : playTarget(unlocked, this.playable);
     this.page = pageOfLevel(this.pages, focus);
     this.setBackdrop();
     this.pendingFocus = `level:${focus}`;
@@ -151,7 +156,7 @@ export class LevelSelectScene extends MenuScene {
       return;
     }
     const levelIndex = Number(it.id.slice('level:'.length));
-    if (!isLevelUnlocked(levelIndex, getSave().progress.unlocked, this.levels.length)) {
+    if (!isLevelUnlocked(levelIndex, getSave().progress.unlocked, this.playable)) {
       sfx('ui_back');
       this.deniedT = 0.3;
       this.deniedId = it.id;
@@ -220,7 +225,7 @@ export class LevelSelectScene extends MenuScene {
     dx: number,
   ): void {
     const focused = this.focused(it.id);
-    const open = isLevelUnlocked(index, unlocked, this.levels.length);
+    const open = isLevelUnlocked(index, unlocked, this.playable);
     const zone = zoneInfo(level.zone);
     const x = it.x + dx;
     const y = it.y + (this.pressed(it.id) ? 1 : 0);
@@ -251,7 +256,8 @@ export class LevelSelectScene extends MenuScene {
       });
     }
     if (!open) {
-      r.text('LOCKED', x + 52, y + 24, { font: 'small', color: VOID.haze });
+      const why = index >= this.playable ? DEMO_LINE : 'LOCKED';
+      r.text(why, x + 52, y + 24, { font: 'small', color: VOID.haze });
       return;
     }
     drawStars(r, x + 52 + 15, y + 27, rec?.stars ?? 0);

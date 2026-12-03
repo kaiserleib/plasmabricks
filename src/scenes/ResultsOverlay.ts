@@ -5,6 +5,7 @@ import {
   BANDS_CYAN,
   BANDS_GOLD,
   countUp,
+  DEMO_LINE,
   dim,
   DIM,
   drawBigText,
@@ -57,8 +58,9 @@ export class ResultsOverlay extends MenuScene {
   }
 
   protected layout(w: number, h: number): void {
-    const ids = this.data?.victory ? ['title'] : ['next', 'retry', 'menu'];
-    const extra = this.data?.victory ? 28 : 0;
+    const d = this.data;
+    const ids = d?.victory ? ['title'] : d?.demoEnd ? ['retry', 'menu'] : ['next', 'retry', 'menu'];
+    const extra = d?.victory ? 28 : d?.demoEnd ? 14 : 0;
     this.boxH = 124 + extra + ids.length * ROW + 8;
     this.boxY = Math.floor((h - this.boxH) / 2);
     const y0 = this.boxY + 124 + extra;
@@ -146,6 +148,12 @@ export class ResultsOverlay extends MenuScene {
       r.text(formatScore(d.runScore), rx, y + 116, { align: 'right', color: TEXT });
       r.text('STARS', lx, y + 130, { color: DIM });
       r.text(`${d.totalStars}/${d.maxStars}`, rx, y + 130, { align: 'right', color: GOLD });
+    } else if (d.demoEnd) {
+      r.text(DEMO_LINE, w / 2, y + 119, {
+        align: 'center',
+        font: 'small',
+        color: zone.accent.light,
+      });
     }
 
     for (const it of this.menu.items) {

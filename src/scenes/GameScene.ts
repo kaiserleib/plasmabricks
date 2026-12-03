@@ -11,7 +11,7 @@ import { addStats, getSave, recordLevelResult } from '../meta';
 import { brickLeft, brickTop } from '../sim/bricks';
 import { BRICK_COLS, BRICK_H, BRICK_ROWS, BRICK_W, WORLD_H, WORLD_W } from '../sim/types';
 import type { World } from '../sim/world';
-import { afterClear, campaign, summarizeResult, totalStars } from '../ui';
+import { afterClear, campaign, playableCount, summarizeResult, totalStars } from '../ui';
 import { flow, type ResultsData } from './flow';
 
 export interface GameSceneData {
@@ -121,6 +121,7 @@ export class GameScene implements Scene {
       campaignLength: levels.length,
     });
     this.bankStats();
+    const victory = forceVictory || afterClear(levelIndex, levels.length).kind === 'victory';
     this.pending = {
       kind: 'results',
       data: {
@@ -129,7 +130,8 @@ export class GameScene implements Scene {
         level,
         summary,
         runScore: w.run.score,
-        victory: forceVictory || afterClear(levelIndex, levels.length).kind === 'victory',
+        victory,
+        demoEnd: !victory && levelIndex + 1 >= playableCount(levels),
         totalStars: totalStars(getSave(), levels),
         maxStars: levels.length * 3,
       },
