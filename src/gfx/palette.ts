@@ -1,5 +1,6 @@
 // SNES BGR555: 5 bits per channel, so every channel is a multiple of 8 (0..248).
-// Ramps run dark → base → light → highlight with the light source at the top-left.
+// Neon ramps run outline → dark → base → light → hot with the light source at the top-left.
+// The outline is a dark shade of the ramp's own hue (never black) so the object reads as glowing.
 
 function q(v: number): number {
   const c = Math.round(v / 8) * 8;
@@ -59,300 +60,124 @@ export const WHITE = snes('#f8f8f8');
 export const BLACK = snes('#000000');
 export const TRANSPARENT = 'transparent';
 
-/** Kestrel hull: white-gray with a cool cast. */
-export const PLAYER = ramp({
-  shadow: '#283048',
-  dark: '#586078',
-  base: '#9098b0',
-  light: '#c8d0e0',
-  highlight: '#f8f8f8',
+/** Key layout shared by every material ramp, so one sprite grid can be re-skinned by swapping ramps. */
+export type NeonRamp = Readonly<{
+  outline: string;
+  dark: string;
+  base: string;
+  light: string;
+  hot: string;
+}>;
+
+function neon(outline: string, dark: string, base: string, light: string, hot: string): NeonRamp {
+  return ramp({ outline, dark, base, light, hot });
+}
+
+// The six brick colors, in BRICKS order.
+export const PINK = neon('#58083c', '#b01070', '#ff2a9d', '#ff80c8', '#ffd0ec');
+export const ORANGE = neon('#581808', '#b84008', '#ff6c11', '#ffa858', '#ffe0b0');
+export const YELLOW = neon('#583800', '#b88800', '#f9c80e', '#ffe870', '#fff8c8');
+export const MINT = neon('#064830', '#10a068', '#3dffb0', '#98ffd8', '#e0fff0');
+export const CYAN = neon('#063c58', '#1090b0', '#2de2e6', '#90f4f8', '#e0ffff');
+export const VIOLET = neon('#281060', '#6028b8', '#9d4dff', '#c498ff', '#ecdcff');
+
+// Accent neons (capsules, devices, effects).
+export const MAGENTA = neon('#40085c', '#8800b0', '#d400ff', '#e878ff', '#f8d0ff');
+export const BLUE = neon('#0c1860', '#1c38b0', '#3a6bff', '#88a8ff', '#d8e0ff');
+
+/** Polished metal: paddle body, chrome bricks, device housings. */
+export const CHROME = neon('#20244c', '#4a5078', '#9aa6c8', '#ccd4ec', '#f0f4ff');
+/** Dull, unlit metal for indestructible bricks. */
+export const STEEL = neon('#18182c', '#343850', '#585e78', '#8088a0', '#b0b8c8');
+/** Black glass with a violet sheen. */
+export const OBSIDIAN = neon('#080410', '#1a1030', '#30205c', '#6040a8', '#b890ff');
+
+/** Background darks. Backgrounds stay under ~35% brightness so plasma and bricks pop. */
+export const VOID = ramp({
+  void: '#0d0221',
+  indigo: '#261447',
+  grid: '#541388',
+  haze: '#8a2ab0',
 });
 
-/** Player accent: cobalt stripes and fins. */
-export const COBALT = ramp({
-  dark: '#102070',
-  base: '#2048c8',
-  light: '#4088f8',
-  highlight: '#90c8f8',
+/** Sunset gradient for suns, logos and score popups, top to bottom. */
+export const SUNSET = ramp({
+  yellow: '#f9c80e',
+  amber: '#ffa010',
+  orange: '#ff6c11',
+  coral: '#ff4860',
+  pink: '#ff2a9d',
+  magenta: '#d400ff',
 });
 
-export const CANOPY = ramp({
-  dark: '#082840',
-  base: '#1068a0',
-  light: '#38b0e8',
-  highlight: '#c0f8f8',
+/** The flat base neons by name, for code that just needs "the cyan". */
+export const NEON = ramp({
+  pink: '#ff2a9d',
+  magenta: '#d400ff',
+  orange: '#ff6c11',
+  yellow: '#f9c80e',
+  mint: '#3dffb0',
+  cyan: '#2de2e6',
+  blue: '#3a6bff',
+  violet: '#9d4dff',
+  white: '#ffffff',
 });
 
-/** Engine flame, hottest last. */
-export const FLAME = ramp({
-  dark: '#a02000',
-  base: '#f06800',
-  light: '#f8b800',
-  highlight: '#f8f8a0',
-});
+/** Brick id (content/bricks.ts) → ramp, for shards and tinted effects. */
+export const BRICK_RAMPS: Readonly<Record<string, NeonRamp>> = {
+  pink: PINK,
+  orange: ORANGE,
+  yellow: YELLOW,
+  mint: MINT,
+  cyan: CYAN,
+  violet: VIOLET,
+  chrome: CHROME,
+  obsidian: OBSIDIAN,
+  steel: STEEL,
+  cell: CYAN,
+  bomb: ORANGE,
+  prism: CHROME,
+  cache: YELLOW,
+};
 
-/** Scrap Syndicate rust. */
-export const SYNDICATE = ramp({
-  shadow: '#300808',
-  dark: '#601810',
-  base: '#a03020',
-  light: '#d05830',
-  highlight: '#f09058',
-});
-export const SYN = SYNDICATE;
-
-export const OLIVE = ramp({
-  dark: '#283010',
-  base: '#506028',
-  light: '#809040',
-  highlight: '#b0c068',
-});
-
-export const GUNMETAL = ramp({
-  dark: '#202028',
-  base: '#404858',
-  light: '#687080',
-  highlight: '#a0a8b8',
-});
-
-/** Cockpit and engine glows. Sickly green is Syndicate-only. */
-export const GLOW = ramp({
-  greenDark: '#307810',
-  green: '#90f040',
-  greenHot: '#e0f8a0',
-  amber: '#f8a800',
-  red: '#f83030',
-});
-
-/** Level 1 asteroids: warm grays and browns. */
-export const ROCK = ramp({
-  shadow: '#201810',
-  dark: '#403028',
-  base: '#685040',
-  light: '#988068',
-  highlight: '#c8b090',
-});
-
-export const ICE = ramp({
-  shadow: '#101830',
-  dark: '#284060',
-  base: '#4878a0',
-  light: '#88b8d8',
-  highlight: '#d0f0f8',
-});
-
-export const BASALT = ramp({
-  shadow: '#080810',
-  dark: '#181820',
-  base: '#303038',
-  light: '#505058',
-  highlight: '#808088',
-});
-
-/** SNES menu windows. */
+/** Menu windows and HUD: indigo glass, chrome border, pink/cyan accents. */
 export const UI = ramp({
-  windowTop: '#4060d0',
-  windowBottom: '#081850',
-  border: '#f8f8f8',
-  borderOuter: '#606878',
-  borderShade: '#202838',
+  windowTop: '#541388',
+  windowBottom: '#0d0221',
+  border: '#f0f4ff',
+  borderOuter: '#9d4dff',
+  borderShade: '#261447',
   text: '#f8f8f8',
-  textDim: '#a0a8c0',
-  textGold: '#f8d850',
-  textDebug: '#78f878',
+  textDim: '#9aa6c8',
+  textGold: '#f9c80e',
+  textDebug: '#3dffb0',
+  textPink: '#ff2a9d',
+  textCyan: '#2de2e6',
   cursor: '#f8f8f8',
-  barBack: '#181028',
-  barFill: '#40c8f8',
-  barHigh: '#b0f0f8',
-  barWarn: '#f84838',
+  select: '#ff2a9d',
+  barBack: '#180830',
+  barFill: '#2de2e6',
+  barHigh: '#b0f8f8',
+  barWarn: '#ff2a9d',
   shadow: '#000000',
-});
-
-/** Enemy bullets: magenta/pink ring with a white core. Nothing else may use this pairing. */
-export const EBULLET = ramp({
-  dark: '#901060',
-  ring: '#f858b8',
-  light: '#f8a0d8',
-  core: '#f8f8f8',
-});
-
-/** Player bullets: cool tones only, never magenta. */
-export const PBULLET = ramp({
-  cyanDark: '#0878a8',
-  cyan: '#38d8f8',
-  cyanLight: '#a8f8f8',
-  yellowDark: '#a87800',
-  yellow: '#f8e030',
-  yellowLight: '#f8f8b0',
-  white: '#f8f8f8',
-});
-
-/** Pickup capsules: amber shell, deep letter. */
-export const PICKUP = ramp({
-  shadow: '#401800',
-  dark: '#884000',
-  base: '#d08800',
-  light: '#f8c830',
-  highlight: '#f8f0b0',
-  letter: '#381000',
-  band: '#f8f8f8',
-});
-
-export const FX = ramp({
-  white: '#f8f8f8',
-  yellow: '#f8e070',
-  orange: '#f89030',
-  red: '#c83818',
-  smoke: '#584048',
-  smokeDark: '#302030',
-  spark: '#a8f8f8',
-});
-
-/** Campaign ship hulls and trims (T24). Hull ramps use the PLAYER keys, trims the COBALT keys. */
-export const WARDEN = ramp({
-  shadow: '#183038',
-  dark: '#386868',
-  base: '#68a098',
-  light: '#a0d0c0',
-  highlight: '#e0f8f0',
-});
-export const TEAL = ramp({
-  dark: '#003838',
-  base: '#007868',
-  light: '#10b898',
-  highlight: '#78f0c8',
-});
-export const CORSAIR = ramp({
-  shadow: '#380818',
-  dark: '#701828',
-  base: '#b02838',
-  light: '#e05048',
-  highlight: '#f8a088',
-});
-export const GILT = ramp({
-  dark: '#684000',
-  base: '#b88010',
-  light: '#f0c030',
-  highlight: '#f8f0a0',
-});
-export const HALCYON = ramp({
-  shadow: '#383850',
-  dark: '#787898',
-  base: '#b8b8d0',
-  light: '#e0e0f0',
-  highlight: '#f8f8f8',
-});
-export const SKY = ramp({
-  dark: '#184878',
-  base: '#3088c0',
-  light: '#68c0f0',
-  highlight: '#b8f0f8',
-});
-export const PARAGON = ramp({
-  shadow: '#081840',
-  dark: '#183878',
-  base: '#2858b0',
-  light: '#5088e0',
-  highlight: '#a8c8f8',
-});
-
-/** Act II ship hulls and trims (T36). Same key layout as the T24 ramps. */
-export const SHRIKE = ramp({
-  shadow: '#484030',
-  dark: '#908870',
-  base: '#d0c8b0',
-  light: '#f0e8d0',
-  highlight: '#f8f8f0',
-});
-export const FERRET = ramp({
-  shadow: '#301808',
-  dark: '#684010',
-  base: '#a87828',
-  light: '#d0a040',
-  highlight: '#f0d078',
-});
-/** Ferret's armor trim: GUNMETAL with a brighter top so plates read against ochre. */
-export const ARMOR = ramp({
-  dark: '#202430',
-  base: '#485060',
-  light: '#788090',
-  highlight: '#b0b8c8',
-});
-export const WRAITH = ramp({
-  shadow: '#081810',
-  dark: '#183820',
-  base: '#286040',
-  light: '#408858',
-  highlight: '#78b890',
-});
-/** Portal orange: the Wraith's engine glows and blade edges. */
-export const PORTAL = ramp({
-  dark: '#782000',
-  base: '#d85810',
-  light: '#f89830',
-  highlight: '#f8e088',
-});
-export const REVENANT = ramp({
-  shadow: '#180828',
-  dark: '#381858',
-  base: '#603890',
-  light: '#8868c0',
-  highlight: '#c0a8e8',
-});
-export const SILVER = ramp({
-  dark: '#505060',
-  base: '#8890a0',
-  light: '#c0c8d0',
-  highlight: '#f0f0f8',
-});
-export const NOVA = ramp({
-  shadow: '#383850',
-  dark: '#787890',
-  base: '#c0c0d0',
-  light: '#e8e8f0',
-  highlight: '#f8f8f8',
-});
-/** The Nova's hero red. */
-export const CREST = ramp({
-  dark: '#600810',
-  base: '#c01820',
-  light: '#f04030',
-  highlight: '#f89878',
 });
 
 /** Every named ramp, for the gallery and the quantization test. Append new ramps here. */
 export const RAMPS: Readonly<Record<string, Ramp>> = {
-  PLAYER,
-  COBALT,
-  CANOPY,
-  FLAME,
-  SYNDICATE,
-  OLIVE,
-  GUNMETAL,
-  GLOW,
-  ROCK,
-  ICE,
-  BASALT,
+  PINK,
+  ORANGE,
+  YELLOW,
+  MINT,
+  CYAN,
+  VIOLET,
+  MAGENTA,
+  BLUE,
+  CHROME,
+  STEEL,
+  OBSIDIAN,
+  VOID,
+  SUNSET,
+  NEON,
   UI,
-  EBULLET,
-  PBULLET,
-  PICKUP,
-  FX,
-  WARDEN,
-  TEAL,
-  CORSAIR,
-  GILT,
-  HALCYON,
-  SKY,
-  PARAGON,
-  SHRIKE,
-  FERRET,
-  ARMOR,
-  WRAITH,
-  PORTAL,
-  REVENANT,
-  SILVER,
-  NOVA,
-  CREST,
   MISC: { OUTLINE, WHITE, BLACK },
 };
