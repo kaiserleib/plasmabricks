@@ -875,7 +875,6 @@ describe('fuzz on the test level', () => {
           moveX = rng.range(-1, 1);
           w.input.emit = rng.chance(0.5) ? rng.range(-1, 1) : 0;
         }
-        w.input.moveX = moveX;
         w.input.launch = rng.chance(0.05);
         // Half the time the paddle chases the lowest ball, so play goes on.
         if (i % 600 < 300 && w.balls.count > 0) {
@@ -885,15 +884,7 @@ describe('fuzz on the test level', () => {
           }
           moveX = Math.max(-1, Math.min(1, (low.x - p.x) / 8));
         }
-        // The paddle module is not in this build: move it and jet by hand.
-        p.prevX = p.x;
-        p.x = Math.max(p.w / 2, Math.min(WORLD_W - p.w / 2, p.x + moveX * 220 * DT));
-        p.vx = (p.x - p.prevX) / DT;
-        if (w.input.emit !== 0) {
-          for (let k = -3; k <= 3; k++) {
-            w.fluid.addForce(p.x + k * 6, p.y - 6, 0, -w.input.emit * 9000 * DT, 10);
-          }
-        }
+        w.input.moveX = moveX;
         if (i % 240 === 0) {
           const fx = w.run.effects;
           const pick = rng.int(0, 5);
