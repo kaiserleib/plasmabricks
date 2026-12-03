@@ -1,5 +1,5 @@
 # T05 — Sound effects
-Status: todo
+Status: done
 Wave: 1 · Depends on: T00 · Blocks: T18
 
 ## Goal
@@ -21,9 +21,18 @@ All game sound effects as procedural presets, plus pitch support and the continu
 - Tests: preset ids match the contract list exactly; every preset is short (< 1.5 s) and under a peak volume ceiling; pitch scales frequencies.
 
 ## Acceptance criteria
-- [ ] All ids present; test enforces the list
-- [ ] Pitch works end to end from an `sfx` event
-- [ ] Jet whoosh follows the throttle without clicks
-- [ ] build, test, lint pass; committed
+- [x] All ids present; test enforces the list
+- [x] Pitch works end to end from an `sfx` event
+- [x] Jet whoosh follows the throttle without clicks
+- [x] build, test, lint pass; committed
 
 ## Contract changes
+No changes outside the Owns paths and none to `GameEvents`. Additive changes to the audio index (`src/audio/index.ts`):
+
+- `playSfxAt(id, x?, pitch?)` and `PlayOpts.pitch`: frequency multiplier, clamped to 0.25..8; missing or invalid plays as written. Noise layers ignore it; low-pass and high-pass cutoffs of tonal layers follow it.
+- `pentatonicPitch(step)`: multiplier `step` notes up the minor pentatonic scale (5 steps per octave). Intended use: `emit('sfx', { id: 'brick_break', x, pitch: pentatonicPitch(combo - 1) })`. A ×16 combo lands exactly on the ×8 clamp (A7).
+- `setJetEmit(emit)`, `isJetActive()`, `jetParams(emit)`: the whoosh, for tools. The game does not call these: `attachAudio` drives the whoosh from `plasmaChanged`.
+- `attachAudio`'s unsubscribe now also silences the whoosh, so call it before `events.clear()` (GameScene already does). `suspendAudio`/`resumeAudio` fade the whoosh out and back in at the held throttle.
+- Extra voice limit beyond the four required: `steel_hit`.
+
+Not verified by ear: presets and whoosh levels were set by reasoning from the sibling's ranges and need a listening pass on `tools/audio.html`.

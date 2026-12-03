@@ -1,10 +1,12 @@
 import { getMixer, isRunning, type Mixer } from './audio';
 import { VoiceLimiter, xToPan } from './limiter';
 import {
+  clampPitch,
   presetDuration,
   SFX,
   SFX_LIMITS,
   voiceLength,
+  voicePitch,
   type SfxPreset,
   type SfxVoice,
 } from './presets';
@@ -21,9 +23,26 @@ const PAN_WIDTH = 0.7;
 export interface PlayOpts {
   /** −1 (left) .. 1 (right). */
   pan?: number;
+  /** Frequency multiplier for the tonal layers (1 = as written). */
+  pitch?: number;
 }
 
-function scheduleVoice(m: Mixer, v: SfxVoice, start: number, pitchMul: number, out: AudioNode) {
+// Filters follow the pitch so a pitched-up pluck keeps its timbre instead of
+// disappearing behind its own low-pass.
+const MAX_CUTOFF = 18000;
+function cutoff(hz: number, track: number): number {
+  const f = hz * track;
+  return f > MAX_CUTOFF ? MAX_CUTOFF : f;
+}
+
+function scheduleVoice(
+  m: Mixer,
+  v: SfxVoice,
+  start: number,
+  pitchMul: number,
+  track: number,
+  out: AudioNode,
+) {
   const { ctx } = m;
   const attack = Math.max(v.attack ?? 0, 0.001);
   const hold = v.hold ?? 0;
@@ -71,14 +90,14 @@ function scheduleVoice(m: Mixer, v: SfxVoice, start: number, pitchMul: number, o
   if (v.highpass) {
     const hp = ctx.createBiquadFilter();
     hp.type = 'highpass';
-    hp.frequency.value = v.highpass;
+    hp.frequency.value = cutoff(v.highpass, track);
     node = node.connect(hp);
   }
   if (v.lowpass) {
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(v.lowpass, start);
-    if (v.lowpassEnd) lp.frequency.exponentialRampToValueAtTime(v.lowpassEnd, end);
+    lp.frequency.setValueAtTime(cutoff(v.lowpass, track), start);
+    if (v.lowpassEnd) lp.frequency.exponentialRampToValueAtTime(cutoff(v.lowpassEnd, track), end);
     node = node.connect(lp);
   }
 
@@ -94,7 +113,7 @@ function scheduleVoice(m: Mixer, v: SfxVoice, start: number, pitchMul: number, o
   g.linearRampToValueAtTime(0, end);
   node.connect(env).connect(out);
 
-  if (src instanceof AudioBufferSourceNode) src.start(start, Math.random() * 0.9);
+  if (v.wave === 'noise') (src as AudioBufferSourceNode).start(start, Math.random() * 0.9);
   else src.start(start);
   src.stop(end + 0.02);
   return src;
@@ -129,6 +148,7 @@ export function play(id: string, opts?: PlayOpts): boolean {
     out = panner;
   }
 
+  const pitch = clampPitch(opts?.pitch);
   // A hair of lookahead so every layer of a preset lands on the same sample.
   const t0 = now + 0.005;
   let last: AudioScheduledSourceNode | null = null;
@@ -137,7 +157,8 @@ export function play(id: string, opts?: PlayOpts): boolean {
     const reps = v.repeat ?? 1;
     for (let r = 0; r < reps; r++) {
       const start = t0 + (v.delay ?? 0) + r * (v.repeatRate ?? 0);
-      const src = scheduleVoice(m, v, start, Math.pow(v.repeatPitch ?? 1, r), out);
+      const track = v.wave === 'noise' ? 1 : pitch;
+      const src = scheduleVoice(m, v, start, voicePitch(v, pitch, r), track, out);
       const end = start + voiceLength(v);
       if (end > lastEnd) {
         lastEnd = end;
@@ -152,12 +173,12 @@ export function play(id: string, opts?: PlayOpts): boolean {
   return true;
 }
 
-const scratch: PlayOpts = { pan: 0 };
+const scratch: PlayOpts = { pan: 0, pitch: 1 };
 
-/** Plays a world `sfx` event, panning by its playfield x. */
-export function playAt(id: string, x?: number): boolean {
-  if (x === undefined) return play(id);
-  scratch.pan = xToPan(x);
+/** Plays a world `sfx` event, panning by its playfield x and scaling its pitch. */
+export function playAt(id: string, x?: number, pitch?: number): boolean {
+  scratch.pan = x === undefined ? 0 : xToPan(x);
+  scratch.pitch = pitch ?? 1;
   return play(id, scratch);
 }
 
