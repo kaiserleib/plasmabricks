@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plasmabricks — Fluid</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 12px;
+        background: #100818;
+        color: #f8f8f8;
+        font:
+          13px/1.4 ui-monospace,
+          monospace;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+      .layout {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+      canvas {
+        display: block;
+        /* 3× the 240×400 playfield, shrunk to fit short windows. */
+        width: min(720px, calc((100vh - 60px) * 0.6));
+        aspect-ratio: 3 / 5;
+        border: 1px solid #5068a8;
+        touch-action: none;
+        cursor: crosshair;
+      }
+      .panel {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 220px;
+      }
+      button {
+        font: inherit;
+        color: #f8f8f8;
+        background: #283058;
+        border: 1px solid #5068a8;
+        padding: 8px 10px;
+        min-height: 44px;
+        cursor: pointer;
+        text-align: left;
+      }
+      button.active {
+        background: #4060d0;
+        border-color: #f8f8f8;
+      }
+      label {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        color: #a0a8c0;
+      }
+      input[type='range'] {
+        width: 120px;
+      }
+      pre {
+        margin: 0;
+        color: #f8d850;
+      }
+      .hint {
+        color: #a0a8c0;
+        max-width: 260px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Plasmabricks — Fluid</h1>
+    <div class="layout">
+      <canvas id="view" width="720" height="1200"></canvas>
+      <div class="panel">
+        <button id="bricks">Bricks</button>
+        <button id="arrows">Velocity arrows</button>
+        <button id="jet">Demo jet</button>
+        <button id="pause">Pause</button>
+        <button id="clear">Clear</button>
+        <div id="sliders"></div>
+        <pre id="stats"></pre>
+        <div class="hint">
+          Drag to push the plasma and drop dye. The numbers on the sliders are live copies of
+          <code>src/content/fluid.ts</code>; change the file to keep them.
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./fluid.ts"></script>
+  </body>
+</html>
