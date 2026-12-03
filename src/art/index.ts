@@ -4,3 +4,4 @@ import './paddle.sprites';
 import './capsules.sprites';
 import './devices.sprites';
 import './icons.sprites';
+import './cores.sprites';
