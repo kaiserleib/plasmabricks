@@ -1,5 +1,5 @@
 # T17 — Cores (bosses)
-Status: todo
+Status: done
 Wave: 3 · Depends on: wave 2 · Blocks: T18
 
 ## Goal
@@ -23,11 +23,24 @@ The four zone cores from design.md "Cores": machines that take ball hits and fig
 Each core spawns with a collider; hits reduce hp and emit; re-hit guard works; defeat emits once and deactivates the collider and frees its solid cells; Sunspot's downdraft makes downward fluid flow beneath it; Strobe is invulnerable while dark; Mainframe's shield holds until batteries are gone; cores never leave their bounds over 120 s.
 
 ## Acceptance criteria
-- [ ] Four cores implemented with tests
-- [ ] Sprites in the gallery
-- [ ] build, test, lint pass; committed
+- [x] Four cores implemented with tests
+- [x] Sprites in the gallery
+- [x] build, test, lint pass; committed
 
 ## Out of scope
 Level layouts (T15), boss HP bar (T13 listens to your events), music.
 
 ## Contract changes
+- `src/engine/events.ts`: `bossSpawned` payload gained an optional `maxHp?: number` (additive; the HUD already reads it).
+- No other file outside Owns was touched. `src/art/index.ts` got its one import line.
+
+## Notes for later tickets
+- **Batteries:** the Mainframe does not import `MAINFRAME_BATTERIES`. At spawn it treats every `special: 'cell'` brick in the lattice as a battery (up to 16); the shield holds while any of those cells still holds a cell brick. A level with no `P` bricks starts unshielded.
+- **Strobe is 24×28, not 40×28**, so its outer sockets (x 72 and 168) stay inside the open middle (x 60–180). Its two bumpers sit at (96, 112) and (144, 112), r 7, inside the middle too: the level needs no bumper devices of its own.
+- **Bricks the cores place** (all inside the open middle, never on a ball, never in the body): Sunspot row 6, three `a` under itself; Undertow steel at (3,6)/(8,6) then (3,4)/(8,4); Mainframe row 3, columns 3–8, `2`. Sunspot's and Mainframe's bricks are destructible, so they count toward `bricks.remaining` and the level clear.
+- **Moving bodies:** Sunspot, Undertow and Mainframe move their collider every tick (≤ ~36 px/s) and Strobe's appears in place (it waits while a ball overlaps the socket). The ball module has to push a ball out of a box collider that has moved onto it.
+- `bossHit` is not emitted for shielded hits (they play `steel_hit`). `bossDefeated` comes 1.2 s after the killing `bossHit` (`hpLeft: 0`); the collider is already inactive and the cells free during that time.
+- The core keeps running in `serve` (only `over` freezes it), so attacks continue while a ball waits on the paddle.
+- Measured flow (empty arena): downdraft 150–250 px/s in the first 60 px under the core; Undertow's ring 120–240 px/s, fling ~260 px/s at the flanks; Strobe's shockwave peaks ~400 px/s and is under 100 px/s 0.4 s later; Mainframe's crossflow 130–190 px/s beside it. All tunable in `src/content/bosses.ts`; none of it has been played against the real ball yet.
+- Sunspot's own brick row blocks its downdraft while it is directly above the row; if that reads as too kind, move `SUNSPOT.brickRow` to 7 or shorten the row.
+- `tools/gallery.html` → "Cores" runs each core live with HIT / BATTERIES buttons.

@@ -86,7 +86,7 @@ export interface GameEvents {
   comboChanged: { combo: number };
   runOver: { victory: boolean };
   // --- Boss ---
-  bossSpawned: { id: string };
+  bossSpawned: { id: string; maxHp?: number };
   bossHit: { id: string; hpLeft: number; x: number; y: number };
   bossDefeated: { id: string; x: number; y: number };
   // --- Presentation ---
