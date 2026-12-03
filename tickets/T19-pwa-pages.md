@@ -1,5 +1,5 @@
 # T19 — PWA and GitHub Pages deploy
-Status: todo
+Status: done
 Wave: 4 · Depends on: T18
 
 ## Goal
@@ -20,11 +20,15 @@ Installable, offline-capable web app, deployed by GitHub Actions to Pages.
 - `base: './'` stays so it works under `/plasmabricks/`.
 
 ## Acceptance criteria
-- [ ] `npm run build && npm run preview` serves an installable app (manifest valid, SW registers, second load works offline)
-- [ ] Workflow file present and consistent with package scripts
-- [ ] build, test, lint pass; committed
+- [x] `npm run build && npm run preview` serves an installable app (manifest valid, SW registers, second load works offline)
+- [x] Workflow file present and consistent with package scripts
+- [x] build, test, lint pass; committed
 
 ## Out of scope
 Pushing or enabling Pages (the coordinator does that).
 
 ## Contract changes
+- No contract files changed.
+- Outside Owns: `src/main.ts` imports `registerServiceWorker` and calls it as its last statement.
+- `tools/pwa/` holds only the web icons (`square`, `maskable`). The sibling's native icon/splash regeneration (`CAP_ASSETS=1`) was not ported; add it with the Capacitor shells.
+- Deploy (coordinator): push `main` to a GitHub repo named `plasmabricks`, then Settings → Pages → Source: "GitHub Actions".
