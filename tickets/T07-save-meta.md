@@ -1,5 +1,5 @@
 # T07 — Save data and settings
-Status: todo
+Status: done
 Wave: 1 · Depends on: T00 · Blocks: T16
 
 ## Goal
@@ -23,11 +23,17 @@ Persistent progress and settings behind a small API, stored through `platform.st
 - Thorough unit tests using `MemoryStorage`.
 
 ## Acceptance criteria
-- [ ] API above implemented and tested (defaults, repair, best-of merging, unlock progression, listeners, debounce/flush)
-- [ ] No DOM access at import time
-- [ ] build, test, lint pass; committed
+- [x] API above implemented and tested (defaults, repair, best-of merging, unlock progression, listeners, debounce/flush)
+- [x] No DOM access at import time
+- [x] build, test, lint pass; committed
 
 ## Out of scope
 Menus (T16), applying settings to audio/input (T16 wires them).
 
 ## Contract changes
+None outside `src/meta/**`. Additions to the API the ticket lists, all exported from `src/meta/index.ts`:
+- `recordLevelResult` takes an optional `campaignLength` (defaults to `LEVELS.length`) and also bumps the level's `clears`.
+- `flushSave(): Promise<void>` writes a pending change now; `resetSaveForTests()` returns to the pre-boot state and clears listeners.
+- `addStats` adds `bricksBroken` and `runs`, and keeps the higher `bestCombo`.
+- `stickRadiusScale` is clamped to 0.5..2.
+- `progress.unlocked` is not capped to the campaign length on load (a build with fewer levels must not erase progress), so readers clamp it to `LEVELS.length`.
