@@ -18,4 +18,5 @@ export { bindWasdNav, wasdNav } from './keys';
 export { TitlePlasma } from './titlePlasma';
 
 /** Shown on the title screen. */
-export const GAME_VERSION = '0.1.0';
+export const GAME_VERSION = '1.0.0';
+export const PRIVACY_URL = 'https://kaiserleib.github.io/plasmabricks/privacy.html';

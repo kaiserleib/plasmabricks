@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Plasmabricks</string>
+    <string name="title_activity_main">Plasmabricks</string>
+    <string name="package_name">com.comedy302.plasmabricks</string>
+    <string name="custom_url_scheme">com.comedy302.plasmabricks</string>
+</resources>

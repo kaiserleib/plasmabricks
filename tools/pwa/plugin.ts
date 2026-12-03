@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 import { runnerImport, type Plugin, type Rollup } from 'vite';
-import type { IconStyle } from './icons.ts';
-import { encodePng } from './png.ts';
+import type { IconStyle, NativeStyle } from './icons.ts';
+import { encodePng, pngSize } from './png.ts';
 
 type IconsModule = typeof import('./icons.ts');
 
@@ -71,7 +71,8 @@ export function entryFiles(bundle: Rollup.OutputBundle, entryName: string): stri
 /**
  * Hand-rolled PWA support (smaller than vite-plugin-pwa/Workbox for one cache-first
  * worker): serves and emits the generated icons, and emits `sw.js` with a precache
- * list of the hashed entry assets.
+ * list of the hashed entry assets. `CAP_ASSETS=1` also regenerates the native
+ * icons/splashes in ios/ and android/ from the same renderer.
  */
 export function pwa(opts: { entry: string; root: string }): Plugin {
   return {
@@ -105,5 +106,54 @@ export function pwa(opts: { entry: string; root: string }): Plugin {
         source: `self.__PRECACHE = ${JSON.stringify({ version, files })};\n${template}`,
       });
     },
+    async closeBundle() {
+      if (process.env.CAP_ASSETS === '1') await writeNativeAssets(opts.root);
+    },
   };
+}
+
+function walk(dir: string, out: string[] = []): string[] {
+  if (!existsSync(dir)) return out;
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else out.push(p);
+  }
+  return out;
+}
+
+export function nativeStyle(rel: string): NativeStyle | null {
+  const p = rel.split(sep).join('/');
+  if (p.includes('AppIcon.appiconset/')) return 'square';
+  if (p.includes('Splash.imageset/') || /\/drawable[^/]*\/splash\.png$/.test(p)) return 'splash';
+  if (p.endsWith('/ic_launcher_round.png')) return 'round';
+  if (p.endsWith('/ic_launcher_foreground.png')) return 'foreground';
+  if (p.endsWith('/ic_launcher.png')) return 'square';
+  return null;
+}
+
+/** Re-renders every launcher icon and splash PNG that `npx cap add` created, keeping its size. */
+export async function writeNativeAssets(root: string): Promise<void> {
+  const { ICON_BG, renderNativeAsset } = await loadIcons(root);
+  const files = [
+    ...walk(join(root, 'ios/App/App/Assets.xcassets')),
+    ...walk(join(root, 'android/app/src/main/res')),
+  ];
+  let n = 0;
+  for (const file of files) {
+    if (!file.endsWith('.png')) continue;
+    const style = nativeStyle(relative(root, file));
+    const size = style && pngSize(readFileSync(file));
+    if (!style || !size) continue;
+    writeFileSync(file, encodePng(renderNativeAsset(size.w, size.h, style)));
+    n++;
+  }
+  const bg = join(root, 'android/app/src/main/res/values/ic_launcher_background.xml');
+  if (existsSync(bg)) {
+    writeFileSync(
+      bg,
+      `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">${ICON_BG.toUpperCase()}</color>\n</resources>\n`,
+    );
+  }
+  console.log(`pwa: regenerated ${n} native icon/splash PNGs`);
 }

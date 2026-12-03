@@ -165,3 +165,41 @@ export function renderIcon(size: number, style: IconStyle): PixelBuffer {
   const big = upscale(scene, Math.max(1, Math.ceil(size / scene.w)));
   return big.w === size ? big : downscale(big, size);
 }
+
+/** Launcher and splash art for the native shells, besides the plain `square` icon. */
+export type NativeStyle =
+  | 'square'
+  /** Android legacy round launcher: the maskable art cut to a circle. */
+  | 'round'
+  /** Android adaptive foreground: the scene inside the 66% safe zone, transparent around it. */
+  | 'foreground'
+  /** Launch screen, any aspect: the scene small and centred on the void. */
+  | 'splash';
+
+const NATIVE_FILL: Record<'foreground' | 'splash', number> = { foreground: 0.6, splash: 0.4 };
+
+/** Renders a `w`×`h` RGBA launcher icon or splash for the iOS and Android projects. */
+export function renderNativeAsset(w: number, h: number, style: NativeStyle): PixelBuffer {
+  if (style === 'square') return renderIcon(Math.min(w, h), 'square');
+  if (style === 'round') {
+    const img = renderIcon(Math.min(w, h), 'maskable');
+    const r2 = (img.w / 2) ** 2;
+    for (let y = 0; y < img.h; y++) {
+      for (let x = 0; x < img.w; x++) {
+        if ((x + 0.5 - img.w / 2) ** 2 + (y + 0.5 - img.h / 2) ** 2 > r2)
+          img.data[(y * img.w + x) * 4 + 3] = 0;
+      }
+    }
+    return img;
+  }
+  const out: PixelBuffer = { w, h, data: new Uint8ClampedArray(w * h * 4) };
+  if (style === 'splash') {
+    const bg = rgb(ICON_BG);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) put(out, x, y, bg);
+  }
+  const target = Math.min(w, h) * NATIVE_FILL[style];
+  // Whole multiples of the art grid stay crisp; tiny densities fall back to averaging.
+  const size = target >= ART ? Math.floor(target / ART) * ART : Math.round(target);
+  blit(out, renderIcon(size, 'square'), Math.floor((w - size) / 2), Math.floor((h - size) / 2));
+  return out;
+}

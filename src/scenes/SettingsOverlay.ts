@@ -1,7 +1,7 @@
 import { PINK, VIOLET } from '../gfx/palette';
 import type { Renderer } from '../gfx/renderer';
 import { getSettings, resetSave, updateSettings } from '../meta';
-import { platform } from '../platform';
+import { openExternal, platform } from '../platform';
 import {
   BANDS_CYAN,
   BANDS_PINK,
@@ -16,6 +16,7 @@ import {
   pipCount,
   pipRect,
   pipTotal,
+  PRIVACY_URL,
   sfx,
   sliderDef,
   SLIDERS,
@@ -52,7 +53,7 @@ export class SettingsOverlay extends MenuScene {
       this.menu.setItems(items, 'cancel');
       return;
     }
-    const rows = SLIDERS.length + 3;
+    const rows = SLIDERS.length + 4;
     this.boxH = 34 + rows * ROW + 36;
     this.boxY = Math.max(2, Math.floor((h - this.boxH) / 2));
     let y = this.boxY + 34;
@@ -68,6 +69,7 @@ export class SettingsOverlay extends MenuScene {
     add('haptics', 'adjustable');
     add('stickOpacity', 'slider');
     add('plasmaQuality', 'adjustable');
+    add('privacy', 'button');
     add('reset', 'button');
     items.push(this.button('done', 62, y + 6, w - 124, 22));
     this.menu.setItems(items);
@@ -129,6 +131,10 @@ export class SettingsOverlay extends MenuScene {
       case 'cancel':
         this.back();
         break;
+      case 'privacy':
+        sfx('ui_confirm');
+        openExternal(PRIVACY_URL);
+        break;
       case 'wipe': {
         sfx('ui_confirm');
         // "Progress" is levels, stars and stats; the player's settings stay as they are.
@@ -180,6 +186,8 @@ export class SettingsOverlay extends MenuScene {
         drawButton(r, it, 'HAPTICS', { ...o, value: s.haptics ? 'ON' : 'OFF' });
       } else if (it.id === 'plasmaQuality') {
         drawButton(r, it, 'PLASMA', { ...o, value: `< ${s.plasmaQuality.toUpperCase()} >` });
+      } else if (it.id === 'privacy') {
+        drawButton(r, it, 'PRIVACY POLICY', o);
       } else if (it.id === 'reset') {
         drawButton(r, it, 'RESET PROGRESS', { ...o, color: o.focused ? undefined : PINK.light });
       } else if (it.id === 'wipe') {
