@@ -1,0 +1,102 @@
+# Tech Stack & Architecture — Plasmabricks
+
+Same stack and reasoning as `../captain-blastroid/docs/tech-stack.md` (read it for the "why"): strict TypeScript, Vite, Canvas 2D at 240×400 logical px, no framework, all art and audio generated in code, a fixed 60 Hz deterministic sim that runs headless in Vitest, Playwright for a browser smoke test. First release is a web app on GitHub Pages; Capacitor comes later, and the platform adapters for it are already in `src/platform/`.
+
+**The sibling is a parts bin.** `../captain-blastroid` has working menus, HUD, fx, save data, input stick, PWA plugin and test bots built on this same engine. Port and adapt from it rather than writing from scratch, but leave shmup ideas behind.
+
+## Environment
+
+`node` is not on the PATH on this machine. Before any npm command:
+
+```
+export PATH=/Users/kaiser/actions-runner/externals/node24/bin:$PATH
+```
+
+In a fresh git worktree there is no `node_modules`; link the main checkout's instead of installing:
+
+```
+ln -s /Users/kaiser/git/plasmabricks/node_modules node_modules
+```
+
+Commands: `npm run dev`, `npm run build` (tsc + vite), `npm run test`, `npm run lint`, `npm run format`, `npm run e2e`.
+
+URL flags (dev only): `?debug` (hitboxes), `?mute`, `?seed=XXXX`, `?h=480` (force logical height), `?boot`.
+
+## Mobile requirements (from day one)
+
+Pointer Events only; `touch-action: none`; no hover-dependent UI; tap targets ≥ 44 CSS px; safe-area insets honored; auto-pause when hidden; AudioContext created in the first gesture; no allocations in per-tick hot paths; persistence only through `platform.storage`. Target: 60 fps on a 2021 mid-range Android phone.
+
+## Layout
+
+```
+src/
+  main.ts                 boot
+  engine/                 loop, display, scene stack, rng, pool, events (GameEvents)
+  sim/
+    types.ts              CONTRACT: constants, Intent, Ball, Capsule, Paddle, Effects, Collider, Fluid
+    world.ts              CONTRACT: World, RunState, System, DrawLayer, createWorld
+    bricks.ts             CONTRACT: brick lattice, loadBricks, damageBrick
+    spawn.ts              CONTRACT: spawnBall, spawnStuckBall, spawnCapsule
+    fluid/                the solver (T02)
+  content/                all tunables and data: bricks, levels, per-module tuning
+  game/
+    module.ts             CONTRACT: GameModule
+    modules.ts            the ordered module list (SIM_MODULES, MODULES)
+    game.ts               createGame / createHeadlessGame
+    paddle/ ball/ bricks/ capsules/ devices/ boss/ director/ flow/ hud/
+  gfx/                    renderer, sprites, font, palette; fx/ (T12); plasma/ (T03)
+  art/                    *.sprites.ts (T04)
+  backgrounds/            (T03)
+  audio/                  mixer, sfx presets, sequencer, songs/
+  input/                  (T01)
+  meta/                   save data (T07)
+  ui/, scenes/            menus and flow (T16)
+  platform/               storage, haptics, lifecycle adapters
+tools/                    gallery and other dev pages
+tests/                    cross-module specs and bots; unit tests sit beside source
+e2e/                      Playwright
+```
+
+## Contracts
+
+The contracts are the code files marked CONTRACT above plus `GameEvents` in `src/engine/events.ts`. **Read them; they are short and commented.** Rules:
+
+- Change contracts only additively (new optional fields, new events at the end, new functions). Record every change in your ticket's "Contract changes" section.
+- Never change an existing event payload, constant, or the order of `BRICKS`.
+
+### Modules
+
+Every feature is a `GameModule` (`src/game/module.ts`) exported from its folder's `index.ts`: an optional `init(world)` to subscribe to events, `systems` that run each tick, and `layers` that draw. `src/game/modules.ts` already imports every module from a placeholder file, **so a ticket replaces its own placeholder and never edits the list**.
+
+System order (= module order): input → paddle → devices → flow (fluid step) → ball → bricks → capsules → boss → director, then presentation: background, plasma, fx, hud.
+
+Draw z: background 0, plasma 10, devices 20, bricks 30, boss 35, capsules 40, paddle 50, balls 60, fx 70, hud 100.
+
+### Who owns which state
+
+| State | Writer |
+|---|---|
+| `world.input` | input module (or the bot/test) |
+| `world.paddle` | paddle module |
+| `world.fluid` | flow module steps it; anyone may `addForce` / `addDye`; `sim/bricks.ts` keeps the solid mask for bricks |
+| `world.balls` | ball module (others spawn through `sim/spawn.ts`) |
+| `world.bricks` | only through `sim/bricks.ts` (`setBrick`, `damageBrick`, `loadBricks`) |
+| `world.capsules`, `world.run.effects` | capsules module |
+| `world.colliders` | devices and boss push; director clears on level load; ball module resolves bounces |
+| `world.run.score/combo/lives`, `world.phase`, `world.level` | director |
+
+### Rules of the road
+
+- Modules talk through `world.events`. Import only from `engine/`, `sim/`, `gfx/`, `content/`, `audio/`'s index, `platform/`, and another folder's `index.ts`.
+- All sim randomness comes from `world.rng`. `Math.random()` is banned in `src/sim`, `src/game`, `src/content` by lint. (Presentation code may use its own rng.)
+- Event dispatch is synchronous. Release pooled objects with `pool.release()`; compaction happens at the end of the tick.
+- The sim must run without a DOM: nothing under `src/sim`, `src/game/*` systems, or `src/content` may touch `window`, `document` or canvas at import or in `update`. Drawing code only runs from `layers`.
+- Set `prevX/prevY` at the start of your system's tick for anything you move; draw with `lerp(prev, cur, alpha)`.
+- Sounds: `world.events.emit('sfx', { id, x })`. Ids are listed in `src/audio/presets.ts`; an unknown id warns once and is silent, so you can emit ids before T05 lands. The id list is in T05's ticket.
+- Sprites: draw with `r.sprite(id, x, y)`. Ids are listed in `docs/art-direction.md`. Until T04 lands a missing sprite draws nothing; `?debug` shows hitboxes.
+
+## Testing
+
+- Pure logic gets Vitest unit tests beside the source.
+- `createHeadlessGame()` (`src/game/game.ts`) builds a DOM-free game; set `game.world.input` and call `game.step(1/60)`. Use it for behavior tests ("a served ball breaks a brick within 10 s").
+- Visual work shows up in `tools/gallery.html` (drop a file in `tools/sections/`; sprites in any `src/**/*.sprites.ts` appear automatically).

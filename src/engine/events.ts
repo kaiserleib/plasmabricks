@@ -1,3 +1,5 @@
+import type { Ball, Capsule, CapsuleKind } from '../sim/types';
+
 type Listener<P> = (payload: P) => void;
 type ListenerMap<E> = { [K in keyof E]?: Listener<E[K]>[] };
 
@@ -39,10 +41,55 @@ export class EventBus<E extends object> {
 export type NoPayload = Record<string, never>;
 
 /**
- * Starter set: only the events the copied audio, fx and platform plumbing needs.
- * The scaffold ticket (T00) extends this with the game's own events.
+ * Everything modules say to each other. Add events at the end; never change a payload.
+ * Positions are playfield px.
  */
 export interface GameEvents {
+  // --- Bricks (emitted by sim/bricks.ts) ---
+  /** A hit that did not destroy the brick (or hit steel: `hpLeft` = -1). */
+  brickHit: { col: number; row: number; type: number; hpLeft: number; x: number; y: number };
+  brickDestroyed: {
+    col: number;
+    row: number;
+    type: number;
+    x: number;
+    y: number;
+    cause: DamageCause;
+    /** The ball that did it, when cause is 'ball' or 'fire'. */
+    ball: Ball | null;
+  };
+  // --- Ball (ball module) ---
+  ballServed: { ball: Ball };
+  ballPaddle: { ball: Ball };
+  ballWall: { ball: Ball; x: number; y: number };
+  /** A ball fell off the bottom. `left` = balls still in play. */
+  ballLost: { x: number; left: number };
+  /** The barrier effect saved a ball at the floor. */
+  barrierSaved: { x: number };
+  ballCollider: { ball: Ball; x: number; y: number };
+  // --- Paddle / plasma ---
+  /** Emitted once when emission starts or flips sign, and once when it stops (`emit` 0). */
+  plasmaChanged: { emit: number };
+  energyEmpty: NoPayload;
+  // --- Capsules ---
+  capsuleSpawned: { capsule: Capsule };
+  capsuleCollected: { kind: CapsuleKind; x: number; y: number };
+  effectStarted: { kind: CapsuleKind };
+  effectEnded: { kind: CapsuleKind };
+  // --- Run flow (director) ---
+  /** Bricks, devices and colliders for `world.level` are about to be used: set yours up. */
+  levelStarted: { levelIndex: number };
+  /** All destructible bricks gone (and the boss, if any). */
+  levelCleared: { levelIndex: number; score: number; stars: number };
+  lifeLost: { livesLeft: number };
+  scoreChanged: { score: number; delta: number; x: number; y: number; combo: number };
+  comboChanged: { combo: number };
+  runOver: { victory: boolean };
+  // --- Boss ---
+  bossSpawned: { id: string };
+  bossHit: { id: string; hpLeft: number; x: number; y: number };
+  bossDefeated: { id: string; x: number; y: number };
+  // --- Presentation ---
   songRequested: { id: string };
   sfx: { id: string; x?: number };
   shake: { mag: number; dur: number };
@@ -51,3 +98,5 @@ export interface GameEvents {
   toast: { text: string };
   pauseRequested: NoPayload;
 }
+
+export type DamageCause = 'ball' | 'fire' | 'bomb' | 'boss' | 'script';

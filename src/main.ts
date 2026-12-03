@@ -6,7 +6,9 @@ import { SceneManager } from './engine/scene';
 import { CanvasRenderer } from './gfx/canvasRenderer';
 import { platform, requestPersistentStorage } from './platform';
 import { selectPlatform } from './platform/select';
+import { setHitstopSink } from './gfx/fx';
 import { BootScene } from './scenes/BootScene';
+import { GameScene } from './scenes/GameScene';
 
 const canvas = document.getElementById('game');
 if (!(canvas instanceof HTMLCanvasElement)) throw new Error('#game canvas missing');
@@ -22,6 +24,10 @@ if (import.meta.env.DEV) {
   // e2e and console access: the top scene's name.
   (window as unknown as { __scene: unknown }).__scene = {
     name: (): string => scenes.top?.constructor.name ?? '',
+    world: () => {
+      const top = scenes.top;
+      return top instanceof GameScene ? top.world : null;
+    },
   };
 }
 
@@ -34,6 +40,8 @@ const loop = new Loop({
     display.present();
   },
 });
+
+setHitstopSink((s) => loop.hitstop(s));
 
 // Native shell: swap in Capacitor services before anything subscribes to the platform.
 await selectPlatform();
@@ -58,5 +66,8 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 installAudio();
 if (flags.mute) setMuted(true);
 
-scenes.replace(new BootScene());
+// Until the menus exist (T16) the game starts straight away; `?boot` shows the scaffold screen.
+scenes.replace(
+  new URLSearchParams(location.search).has('boot') ? new BootScene() : new GameScene(),
+);
 loop.start();
