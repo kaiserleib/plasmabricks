@@ -1,5 +1,5 @@
 # T01 — Input: stick, mouse, keys → Intent
-Status: todo
+Status: done
 Wave: 1 · Depends on: T00 · Blocks: T08, T16
 
 ## Goal
@@ -22,12 +22,13 @@ Turn touch, mouse and keyboard into one `Intent` per tick (`src/sim/types.ts`), 
 - DOM-free core with unit tests (stick math, emit curve, launch tap detection, key priority).
 
 ## Acceptance criteria
-- [ ] `world.input` reflects touch, mouse and keys as specified; unit tests cover each
-- [ ] `launch` fires once per tap/click/press
-- [ ] Stick draws only in touch mode while a finger is down
-- [ ] build, test, lint pass; committed
+- [x] `world.input` reflects touch, mouse and keys as specified; unit tests cover each
+- [x] `launch` fires once per tap/click/press
+- [x] Stick draws only in touch mode while a finger is down
+- [x] build, test, lint pass; committed
 
 ## Out of scope
 Wiring into `main.ts` (the coordinator does it on merge; say exactly what to call). Paddle movement.
 
 ## Contract changes
+None. No contract files changed; `pauseRequested` already existed in `GameEvents`. Everything is inside `src/input/**` and `tools/sections/input.ts`.
