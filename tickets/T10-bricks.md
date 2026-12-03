@@ -1,5 +1,5 @@
 # T10 — Bricks: drawing and specials
-Status: todo
+Status: done
 Wave: 2 · Depends on: T02 T04 · Blocks: T15
 
 ## Goal
@@ -25,11 +25,20 @@ Bricks look alive and the special ones do their thing. The lattice data and `dam
 Bomb destroys its neighbours and chains through an adjacent bomb but not through steel; prism adds exactly one ball; cell adds force and dye to the fluid; flash decays; destroying the last brick leaves `remaining === 0`.
 
 ## Acceptance criteria
-- [ ] Specials work with tests
-- [ ] Bricks render with damage states and animation; checked in the browser
-- [ ] build, test, lint pass; committed
+- [x] Specials work with tests
+- [x] Bricks render with damage states and animation; checked in the browser
+- [x] build, test, lint pass; committed
 
 ## Out of scope
 Scoring (T15), capsule drops (T11), particles (T12).
 
 ## Contract changes
+- `src/content/bricks.ts`: appended `BRICK_FX` (the module's tunables: animation rate, puff/cell/bomb force and dye, fuse, shake, hitstop, prism spread). No existing export changed.
+
+## Notes for later tickets
+- The module exports `litFuses(world)` (bomb fuses still burning). When the last destructible brick is a bomb, `remaining` hits 0 while its fuse is still burning; the director can check `litFuses` if it wants the blast to play before `levelCleared`.
+- Bomb sfx, shake, hitstop, force and dye happen when the fuse runs out (5 ticks after the bomb breaks), together with the neighbour damage. Fuses are dropped on `levelStarted`.
+- T10 never emits `brick_break`; the director owns it. `brick_hit` / `steel_hit` come from here.
+- Prism mirrors the hit ball's `vx` as it is at the moment `damageBrick` runs, keeps `vy` and the speed, and leans a near-vertical split to at least `prismMinSpread` off vertical. It does nothing when `e.ball` is null (bomb, script) or the ball pool is full.
+- Radial bursts: a smooth outward ring is pure compression and the solver removes it. Eight separate splats of radius 12 on a ring of 30 px at 260 px/s leave about 90 px/s after one step; with radius 16 or more, or a ring under ~14 px, almost nothing survives. The per-brick puff is therefore one push (along the ball's path, or a per-cell fixed direction), about 20 px/s after a step.
+- The level-test layout walls the two cells in, so their burst mostly stays in the hole; cells want open space beside them in real levels.
