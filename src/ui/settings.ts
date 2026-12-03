@@ -55,7 +55,7 @@ export function cycleQuality(q: PlasmaQuality, dx: number): PlasmaQuality {
   return QUALITIES[(i + dx + QUALITIES.length * 2) % QUALITIES.length] as PlasmaQuality;
 }
 
-/** What the renderer runs for a saved choice. `auto` is `high` until device detection exists. */
+/** What the renderer runs for a saved choice. `auto` starts high; main.ts lowers it if frames run slow. */
 export function resolveQuality(q: PlasmaQuality): 'high' | 'low' {
   return q === 'low' ? 'low' : 'high';
 }
