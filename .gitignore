@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.vite/
+coverage/
+playwright-report/
+test-results/
+.claude/worktrees/
+
+# Local secrets
+.env.local
+.env.*.local
