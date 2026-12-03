@@ -11,6 +11,6 @@ test('boots to the first scene without errors', async ({ page }) => {
     .poll(() =>
       page.evaluate(() => (window as unknown as { __scene?: { name(): string } }).__scene?.name()),
     )
-    .toBe('GameScene');
+    .toBe('TitleScene');
   expect(errors).toEqual([]);
 });
