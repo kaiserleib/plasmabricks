@@ -185,8 +185,9 @@ describe.each(LEVELS.map((l) => [l.id, l] as const))('level %s', (_id, level) =>
     expect(destructibles(level).length).toBeGreaterThanOrEqual(20);
     const sum = brickScoreSum(level.rows);
     expect(level.starScore).toBeDefined();
-    expect(level.starScore! / sum).toBeGreaterThan(TUNING.starScoreFactor - 0.1);
-    expect(level.starScore! / sum).toBeLessThan(TUNING.starScoreFactor + 0.1);
+    const star = level.starScore! - (level.boss ? TUNING.coreStarBonus : 0);
+    expect(star / sum).toBeGreaterThan(TUNING.starScoreFactor - 0.1);
+    expect(star / sum).toBeLessThan(TUNING.starScoreFactor + 0.1);
   });
 
   it('can be cleared: no brick is sealed behind steel', () => {

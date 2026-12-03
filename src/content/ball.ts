@@ -33,6 +33,8 @@ export const BALL = {
   minRecover: 500,
   /** 1/s: how fast the speed relaxes back to the base speed. */
   relax: 0.8,
+  /** 1/s: the same for a ball below the base speed that nothing is holding back. */
+  relaxUp: 2.5,
 
   /** 1/s: share of the ball's velocity pushed into the plasma (0.06 per tick at 60 Hz). */
   stir: 3.6,
@@ -60,8 +62,10 @@ export const BALL = {
    * No level drags: after `after` seconds without a brick breaking (or a core being
    * hit) every ball rising above `maxY` leans toward the nearest thing left to
    * break, turning at up to `turn` rad/s once `ramp` more seconds have passed.
+   * A brick with no steel in the way is preferred. With `few` bricks or fewer left it
+   * starts after `afterFew` seconds instead.
    */
-  seek: { after: 7, ramp: 6, turn: 1.6, maxY: 330 },
+  seek: { after: 5, ramp: 4, turn: 2.2, maxY: 330, few: 10, afterFew: 2.5 },
 
   /** Anti-stall: |vy| under `stallVy` px/s for `stallTime` s gets a vertical kick. */
   stallVy: 25,

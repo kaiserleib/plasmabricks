@@ -327,6 +327,21 @@ describe('director: clear', () => {
     expect(of(log, 'runOver')).toHaveLength(0);
   });
 
+  it('a dead core pays a bonus and takes the rest of its bricks with it', () => {
+    const { game, w, log } = setup(4);
+    w.events.emit('bossSpawned', { id: 'sunspot' });
+    serve(w);
+    run(game, 0.5);
+    const before = w.run.score;
+    expect(w.bricks.remaining).toBeGreaterThan(0);
+    w.events.emit('bossDefeated', { id: 'sunspot', x: 120, y: 90 });
+    expect(w.bricks.remaining).toBe(0);
+    expect(w.run.score).toBeGreaterThanOrEqual(before + TUNING.bossBonus);
+    game.step(DT);
+    expect(w.phase).toBe('clear');
+    expect(of(log, 'levelCleared')).toHaveLength(1);
+  });
+
   it('wins the campaign on the last level', () => {
     const last = LEVELS.length - 1;
     const { game, w, log } = setup(last);

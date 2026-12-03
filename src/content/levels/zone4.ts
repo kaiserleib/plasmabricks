@@ -6,10 +6,10 @@ const RIGHT = 0;
 const LEFT = Math.PI;
 
 // The Mainframe's batteries are the four plasma cells in this layout: one in
-// each corner, behind a steel post, opened from the arena side.
+// each corner, open to the arena side.
 const MAINFRAME_ROWS = [
   'e3ee2dd2ee3e',
-  'dP#d....d#Pd',
+  'dP.d....d.Pd',
   'ee........ee',
   '3e........e3',
   'e#........#e',
@@ -17,7 +17,7 @@ const MAINFRAME_ROWS = [
   'e#........#e',
   '3e........e3',
   'ee........ee',
-  'dP#......#Pd',
+  'dP........Pd',
   'e2e.f22f.e2e',
   '....ffff....',
 ] as const;
@@ -82,8 +82,8 @@ export const ZONE4: readonly LevelDef[] = [
       { kind: 'bumper', x: 200, y: 200 },
     ],
   }),
-  // Three steel decks with staggered gaps: middle, left, right. A steady vent
-  // lifts the ball through the left gap, a pulsing one through the right.
+  // Three steel decks with staggered gaps, and a flue up the right wall. A steady
+  // vent lifts the ball through the left gap, a pulsing one up the flue.
   defineLevel(4, {
     id: '4-3',
     name: 'FIRE WALL',
@@ -92,13 +92,13 @@ export const ZONE4: readonly LevelDef[] = [
     rows: [
       'eeeeeeeeeeee',
       'e2eKe22eKe2e',
-      '##########..',
-      'dddddddddd..',
-      'dd2dMddM2d..',
-      '..##########',
-      '..ffffffffff',
-      '..f3fBffBf3f',
-      '####....####',
+      '....####....',
+      'dddddddd....',
+      'dd2dMddM....',
+      '....######..',
+      '....ffffff..',
+      '....f3BB3f..',
+      '###......###',
       '..ddPddPdd..',
     ],
     devices: [

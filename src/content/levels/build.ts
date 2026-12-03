@@ -35,7 +35,9 @@ export function cellsOf(rows: readonly string[], ch: string): { col: number; row
  * background, and a star score of a decent combo run, rounded to 50.
  */
 export function defineLevel(zone: number, spec: LevelSpec): LevelDef {
-  const star = spec.starScore ?? brickScoreSum(spec.rows) * TUNING.starScoreFactor;
+  const star =
+    spec.starScore ??
+    brickScoreSum(spec.rows) * TUNING.starScoreFactor + (spec.boss ? TUNING.coreStarBonus : 0);
   return {
     ...spec,
     zone,

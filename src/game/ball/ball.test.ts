@@ -974,3 +974,59 @@ describe('fuzz on the test level', () => {
     }, 30_000);
   }
 });
+
+describe('ball: seeking after a dry spell', () => {
+  /** Keeps one ball rising up the left side from low down, over and over. */
+  function riseFor(w: World, seconds: number): Ball {
+    let b = spawnBall(w, 30, 320, 0, -150) as Ball;
+    run(w, seconds, () => {
+      if (!b.active || b.vy > 0 || b.y < 250) {
+        w.balls.clear();
+        b = spawnBall(w, 30, 320, 0, -150) as Ball;
+      }
+    });
+    w.balls.clear();
+    b = spawnBall(w, 30, 320, 0, -150) as Ball;
+    run(w, 0.25);
+    return b;
+  }
+
+  it('leaves the ball alone at first, then leans it toward the nearest brick', () => {
+    const w = setup();
+    // More than `few` bricks, all up and to the right.
+    for (let col = 6; col < 12; col++) {
+      setBrick(w, col, 0, brickTypeOf('a'));
+      setBrick(w, col, 1, brickTypeOf('a'));
+    }
+    expect(Math.abs(riseFor(w, 1).vx)).toBeLessThan(1);
+    const late = riseFor(w, BALL.seek.after + BALL.seek.ramp);
+    expect(late.vx).toBeGreaterThan(20);
+    expect(late.vy).toBeLessThan(0);
+  });
+
+  it('starts sooner when only a few bricks are left, and a break resets it', () => {
+    const w = setup();
+    setBrick(w, 10, 2, brickTypeOf('a'));
+    expect(riseFor(w, BALL.seek.afterFew + 1.5).vx).toBeGreaterThan(5);
+    w.events.emit('brickDestroyed', {
+      col: 0,
+      row: 0,
+      type: brickTypeOf('a'),
+      x: 0,
+      y: 0,
+      cause: 'ball',
+      ball: null,
+    });
+    expect(Math.abs(riseFor(w, 0.5).vx)).toBeLessThan(1);
+  });
+
+  it('steers for the opening, not at a brick behind steel', () => {
+    const w = setup();
+    // A steel deck over the left half with the only brick right above the ball, behind it.
+    for (let col = 0; col < 6; col++) setBrick(w, col, 8, brickTypeOf('#'));
+    setBrick(w, 1, 5, brickTypeOf('a'));
+    const b = riseFor(w, BALL.seek.afterFew + BALL.seek.ramp);
+    // Straight up would be into the steel; the way round is to the right.
+    expect(b.vx).toBeGreaterThan(20);
+  });
+});

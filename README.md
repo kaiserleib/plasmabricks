@@ -21,6 +21,7 @@ npm run test       # unit and behavior tests (Vitest, headless)
 npm run lint       # eslint + prettier --check
 npm run e2e        # Playwright smoke test
 npm run balance    # bots play every level and print a balance table (slow)
+npm run test:sim   # a bot clears every level and a whole campaign (slow)
 ```
 
 ## Controls
@@ -30,7 +31,7 @@ One thumb is enough.
 | | Move | Jet (blow up) | Intake (pull in) | Serve | Pause |
 |---|---|---|---|---|---|
 | Touch | Drag anywhere: a stick appears under your thumb, left/right moves | Push the stick up | Pull the stick down | Tap | Pause button |
-| Mouse | The paddle follows the pointer | Pointer above the middle line, or hold the button | Pointer below the line | Click | Esc / P |
+| Mouse | The paddle follows the pointer | Pointer in the upper part of the field (higher = harder), or hold the button | Pointer below the paddle | Click | Esc / P |
 | Keys | ← → or A D | ↑ or W | ↓ or S | Space / Enter | Esc / P |
 
 The jet and the intake drain the plasma reserve shown under the field; it refills when you let go. Run it dry and the nozzle sputters until it has recovered a little.

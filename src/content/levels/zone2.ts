@@ -39,7 +39,6 @@ export const ZONE2: readonly LevelDef[] = [
     ballSpeed: 193,
     capsuleRate: 0.12,
     rows: [
-      'dddddddddddd',
       'd2d2dKKd2d2d',
       'dddd....dddd',
       'eee#....#eee',
@@ -85,7 +84,7 @@ export const ZONE2: readonly LevelDef[] = [
       'ddddKddKdddd',
       'dddddddddddd',
       '............',
-      '##.##..##.##',
+      '##..#..#..##',
       '............',
       '.ff..PP..ff.',
       '.ff..ff..ff.',
