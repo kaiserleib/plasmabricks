@@ -17,10 +17,10 @@ export const PADDLE = {
   /** |Intent.emit| below this counts as off, so a resting thumb costs nothing. */
   deadzone: 0.02,
   /** Reserve per second at full jet / full intake. */
-  jetDrain: 1 / 3.2,
-  intakeDrain: 0.5 / 3.2,
+  jetDrain: 1 / 8,
+  intakeDrain: 0.5 / 8,
   /** Reserve per second once nothing has been emitted for `rechargeDelay` seconds. */
-  recharge: 1 / 4,
+  recharge: 1 / 3,
   rechargeDelay: 0.35,
   /**
    * After running dry the nozzle stays shut until the throttle is released or the
@@ -39,7 +39,7 @@ export const PADDLE = {
      */
     accel: 12000,
     /** accel ∝ emit^curve: above 1 makes half throttle a gentle updraft. */
-    curve: 3,
+    curve: 2,
     /** Splats sit about this far apart across the paddle top, px. */
     spacing: 6,
     radius: 10,
@@ -61,11 +61,11 @@ export const PADDLE = {
      */
     edgeCool: 0.45,
     /** Low throttle: cyan. Blends linearly with emit to `dyeHigh`. */
-    dyeLow: [0.6, 7, 7.5] as DyeRate,
+    dyeLow: [0.5, 5.6, 6] as DyeRate,
     /** Full throttle: hot pink. */
-    dyeHigh: [11.5, 1.2, 6] as DyeRate,
+    dyeHigh: [9.2, 1, 4.8] as DyeRate,
     /** Added to every channel while overcharged. */
-    dyeOvercharge: 3.5,
+    dyeOvercharge: 2.8,
   },
 
   intake: {

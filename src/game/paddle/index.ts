@@ -2,6 +2,7 @@ import { PADDLE } from '../../content/paddle';
 import { CHROME, CYAN, PINK, VIOLET, WHITE, mix } from '../../gfx/palette';
 import type { Renderer } from '../../gfx/renderer';
 import { hasSprite } from '../../gfx/sprite';
+import { DYE_OUT, rotateDye } from '../../sim/hue';
 import { PADDLE_BASE_W, WORLD_W, type Paddle } from '../../sim/types';
 import type { World } from '../../sim/world';
 import type { GameModule } from '../module';
@@ -125,14 +126,13 @@ function jet(w: World, emit: number, boost: number, dt: number): void {
     const side = (2 * i) / (n - 1) - 1;
     const heat = emit * (1 - J.edgeCool * side * side);
     w.fluid.addForce(x, y, fx, fy, J.radius);
-    w.fluid.addDye(
-      x,
-      y,
-      (lo[0] + (hi[0] - lo[0]) * heat + white) * k,
-      (lo[1] + (hi[1] - lo[1]) * heat + white) * k,
-      (lo[2] + (hi[2] - lo[2]) * heat + white) * k,
-      J.dyeRadius,
+    rotateDye(
+      w.time,
+      lo[0] + (hi[0] - lo[0]) * heat + white,
+      lo[1] + (hi[1] - lo[1]) * heat + white,
+      lo[2] + (hi[2] - lo[2]) * heat + white,
     );
+    w.fluid.addDye(x, y, DYE_OUT[0] * k, DYE_OUT[1] * k, DYE_OUT[2] * k, J.dyeRadius);
   }
 }
 

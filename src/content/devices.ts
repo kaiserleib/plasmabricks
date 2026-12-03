@@ -33,7 +33,7 @@ export const DEVICES = {
     ring: 0.5,
     splat: 0.33,
     /** Measured: ring speed ≈ sqrt(a * radius), so a = power² / (gain * radius). */
-    gain: 1,
+    gain: 1.3,
     /** Dye per second per ring point. Spread over the ring and stirred outward, so it stays a faint halo. */
     dyeRate: 3,
     dyeSplat: 0.2,
@@ -70,3 +70,44 @@ export function vortexAccel(power: number, radius: number): number {
   const a = (power * power) / (DEVICES.vortex.gain * Math.max(radius, 8));
   return power < 0 ? -a : a;
 }
+
+/**
+ * The house's own nozzles: with no second player to blow plasma back, every level has
+ * jets in the ceiling and the side walls that take turns firing against the paddle's
+ * plume. They keep the field moving and colored even when the player's jet is off.
+ */
+export interface RivalJet {
+  x: number;
+  y: number;
+  /** Radians, 0 = right, PI/2 = down. */
+  dir: number;
+  /** Seconds into the shared cycle at which this jet opens. */
+  phase: number;
+  dye: readonly [number, number, number];
+}
+
+const HALF_PI = Math.PI / 2;
+export const RIVALS = {
+  /** Flow speed at the mouth, px/s. */
+  power: 190,
+  /** Share of `power` by zone (index = zone - 1): the first levels get a breeze, not a gale. */
+  zonePower: [0.65, 0.8, 0.9, 1] as readonly number[],
+  radius: 12,
+  /** Each jet is open for `on` seconds of every `period`. */
+  on: 4.5,
+  period: 9,
+  /** Seconds to fade in and out. */
+  ramp: 0.4,
+  /** The jet direction swings by this many radians, slowly, so it sheds eddies. */
+  sway: 0.45,
+  swayHz: 0.23,
+  dyeRate: 10,
+  dyeRadius: 10,
+  jets: [
+    { x: 40, y: 16, dir: HALF_PI, phase: 0, dye: [0.1, 0.85, 1] },
+    { x: 120, y: 16, dir: HALF_PI, phase: 3, dye: [0.55, 0.2, 1] },
+    { x: 200, y: 16, dir: HALF_PI, phase: 6, dye: [0.1, 0.85, 1] },
+    { x: 5, y: 270, dir: -0.25, phase: 1.5, dye: [0.2, 1, 0.6] },
+    { x: 235, y: 300, dir: Math.PI + 0.25, phase: 6, dye: [1, 0.8, 0.15] },
+  ] as readonly RivalJet[],
+} as const;

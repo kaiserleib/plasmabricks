@@ -99,8 +99,11 @@ describe('paddle movement', () => {
   });
 });
 
+/** Seconds of full jet a full reserve lasts. */
+const FULL = 1 / PADDLE.jetDrain;
+
 describe('plasma energy', () => {
-  it('drains a full jet in about 3.2 s, then blocks emission and says so once', () => {
+  it('drains a full jet in 1 / jetDrain seconds, then blocks emission and says so once', () => {
     const game = setup();
     const w = game.world;
     let empty = 0;
@@ -108,10 +111,10 @@ describe('plasma energy', () => {
     w.events.on('energyEmpty', () => empty++);
     w.events.on('sfx', (e) => sfx.push(e.id));
     w.input.emit = 1;
-    run(game, 1.6);
+    run(game, FULL / 2);
     expect(w.paddle.emit).toBe(1);
     expect(w.paddle.energy).toBeCloseTo(0.5, 1);
-    run(game, 1.5);
+    run(game, FULL / 2 - 0.1);
     expect(w.paddle.energy).toBeGreaterThan(0);
     run(game, 0.2);
     expect(w.paddle.energy).toBe(0);
@@ -123,7 +126,7 @@ describe('plasma energy', () => {
   it('intake costs half as much', () => {
     const game = setup();
     game.world.input.emit = -1;
-    run(game, 3.2);
+    run(game, FULL);
     expect(game.world.paddle.emit).toBe(-1);
     expect(game.world.paddle.energy).toBeCloseTo(0.5, 1);
   });
@@ -132,7 +135,7 @@ describe('plasma energy', () => {
     const game = setup();
     const p = game.world.paddle;
     game.world.input.emit = 1;
-    run(game, 1.6);
+    run(game, FULL * 0.6);
     game.world.input.emit = 0;
     const after = p.energy;
     run(game, PADDLE.rechargeDelay - 0.05);
@@ -147,7 +150,7 @@ describe('plasma energy', () => {
     const game = setup();
     const w = game.world;
     w.input.emit = 1;
-    run(game, 3.4);
+    run(game, FULL + 0.2);
     expect(w.paddle.emit).toBe(0);
     run(game, 0.5);
     expect(w.paddle.emit).toBe(0);
@@ -183,7 +186,7 @@ describe('plasma energy', () => {
     const w = game.world;
     expect(w.phase).toBe('serve');
     w.input.emit = 1;
-    run(game, 0.5);
+    run(game, 1);
     expect(w.paddle.emit).toBe(1);
     expect(w.paddle.energy).toBeLessThan(0.9);
   });
@@ -225,7 +228,7 @@ describe('plasmaChanged', () => {
     const game = setup();
     const log = emits(game);
     game.world.input.emit = 1;
-    run(game, 3.5);
+    run(game, FULL + 0.3);
     expect(log).toEqual([1, 0]);
   });
 });
@@ -256,7 +259,7 @@ describe('plasma flow', () => {
     const vFull = full.world.fluid.sampleV(WORLD_W / 2, ABOVE);
     const vHalf = half.world.fluid.sampleV(WORLD_W / 2, ABOVE);
     expect(vHalf).toBeLessThan(-60);
-    expect(vHalf).toBeGreaterThan(vFull * 0.5);
+    expect(vHalf).toBeGreaterThan(vFull * 0.75);
   });
 
   it('overcharge makes the jet stronger', () => {

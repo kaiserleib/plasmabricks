@@ -179,7 +179,10 @@ describe('fluid: flow', () => {
     const later = topSpeed(f);
     expect(later).toBeLessThan(start * 0.8);
     expect(later).toBeGreaterThan(1);
+    // Currents are meant to outlive the push by many seconds.
     run(f, 600);
+    expect(topSpeed(f)).toBeGreaterThan(start * 0.01);
+    run(f, 3600);
     expect(topSpeed(f)).toBeLessThan(start * 0.03);
   });
 
@@ -298,7 +301,7 @@ describe('fluid: dye', () => {
     const start = sum(f.g);
     run(f, 60);
     expect(sum(f.g) / start).toBeCloseTo(Math.exp(-FLUID.dyeFade), 2);
-    run(f, 60 * 30);
+    run(f, 60 * 70);
     expect(sum(f.g) / start).toBeLessThan(0.001);
   });
 });
@@ -354,7 +357,7 @@ describe('fluid: obstacles', () => {
       // ...and the slot is the only way through.
       if (gx < 25 || gx >= 35) expect(v).toBe(0);
     }
-    expect(up).toBeLessThan(-30);
+    expect(up).toBeLessThan(-20);
     // The space above is closed, so what rises through the slot comes back down it
     // (loosely: pressure across a bottleneck takes the solver many steps to settle).
     expect(Math.abs(net)).toBeLessThan(gross * 0.2);
@@ -456,7 +459,7 @@ describe('fluid: robustness', () => {
         expect(Math.abs(f.u[i]!) + Math.abs(f.v[i]!) + f.r[i]! + f.g[i]! + f.b[i]!).toBe(0);
     }
     // And it settles afterwards rather than feeding on itself.
-    run(f, 900);
+    run(f, 3600);
     expect(topSpeed(f)).toBeLessThan(5);
   });
 

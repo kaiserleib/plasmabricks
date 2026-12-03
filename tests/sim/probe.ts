@@ -1,4 +1,5 @@
-import { createHeadlessGame } from '../../src/game/game';
+import { createGame } from '../../src/game/game';
+import { SIM_MODULES } from '../../src/game/modules';
 import { clearBricks, setBrick } from '../../src/sim/bricks';
 import { spawnBall } from '../../src/sim/spawn';
 import { PADDLE_Y, type Ball } from '../../src/sim/types';
@@ -39,7 +40,12 @@ export interface DropResult {
 
 /** One ball dropped into an empty field over a still paddle with the throttle held. */
 export function dropBall(o: DropOptions): DropResult {
-  const game = createHeadlessGame({ levelIndex: o.levelIndex ?? 0, seed: 'probe' });
+  // The paddle's plasma on its own: the house jets would blow the ball about.
+  const game = createGame({
+    levelIndex: o.levelIndex ?? 0,
+    seed: 'probe',
+    modules: SIM_MODULES.filter((m) => m.name !== 'rivals'),
+  });
   const w = game.world;
   game.step(DT);
   clearBricks(w);

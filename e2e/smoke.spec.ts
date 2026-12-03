@@ -33,7 +33,6 @@ test('title to play: stick, plasma, a broken brick, pause and resume', async ({ 
   const start = (await probe(page)) as WorldProbe;
   expect(start.phase).toBe('serve');
   expect(start.bricksBroken).toBe(0);
-  expect(start.dye).toBe(0);
 
   await serve(page);
   const served = (await probe(page)) as WorldProbe;

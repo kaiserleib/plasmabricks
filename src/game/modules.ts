@@ -12,6 +12,7 @@ import { flowModule } from './flow';
 import { hudModule } from './hud';
 import type { GameModule } from './module';
 import { paddleModule } from './paddle';
+import { rivalsModule } from './rivals';
 
 /**
  * The simulation, in system order. Headless runs (tests, bots) use exactly these
@@ -20,6 +21,7 @@ import { paddleModule } from './paddle';
 export const SIM_MODULES: readonly GameModule[] = [
   paddleModule,
   devicesModule,
+  rivalsModule,
   flowModule,
   ballModule,
   bricksModule,
