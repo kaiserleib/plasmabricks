@@ -7,6 +7,7 @@ import { CanvasRenderer } from './gfx/canvasRenderer';
 import { platform, requestPersistentStorage } from './platform';
 import { selectPlatform } from './platform/select';
 import { setHitstopSink } from './gfx/fx';
+import { attachInput, input } from './input';
 import { BootScene } from './scenes/BootScene';
 import { GameScene } from './scenes/GameScene';
 
@@ -20,6 +21,8 @@ display.onResize((l) => {
 });
 
 const scenes = new SceneManager();
+attachInput(display);
+input.onPointer = (e) => scenes.pointer(e);
 if (import.meta.env.DEV) {
   // e2e and console access: the top scene's name.
   (window as unknown as { __scene: unknown }).__scene = {
@@ -34,6 +37,7 @@ if (import.meta.env.DEV) {
 const loop = new Loop({
   update(dt) {
     scenes.update(dt);
+    input.endTick();
   },
   render(alpha) {
     scenes.render(renderer, alpha);
