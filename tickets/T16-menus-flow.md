@@ -1,5 +1,5 @@
 # T16 — Menus and game flow
-Status: todo
+Status: done
 Wave: 3 · Depends on: T07, wave 2 · Blocks: T18
 
 ## Goal
@@ -25,8 +25,17 @@ Everything around the game: title, level select, settings, pause, level-clear an
 Menu navigation and hit-testing logic; flow decisions as pure functions (what PLAY starts, what NEXT does on the last level); results math (new best, stars merge).
 
 ## Acceptance criteria
-- [ ] Title → play → clear → next, pause, game over → retry, level select, settings all work in the browser; you played through them
-- [ ] Progress persists across reloads
-- [ ] build, test, lint pass; committed
+- [x] Title → play → clear → next, pause, game over → retry, level select, settings all work in the browser; you played through them (driven with Playwright by touch, mouse and keys; `levelCleared` / `runOver` emitted by hand because the director is still a placeholder)
+- [x] Progress persists across reloads
+- [x] build, test, lint pass; committed
 
 ## Contract changes
+No changes to the CONTRACT files or `GameEvents`. Two small additive edits outside the Owns paths:
+- `e2e/smoke.spec.ts`: the app now boots to `TitleScene` instead of `GameScene`.
+- `tools/sections/menus.ts`: gallery section drawing the title, level select and settings screens.
+
+## Notes for T18
+- Dev URL flags are parsed in `main.ts` (not `debug/flags.ts`): `?level=N`, `?save=fresh|all`, and `?levels=N`, which swaps a stand-in campaign of N levels into the menus. Delete `?levels` and `standInCampaign` once the 20 levels exist.
+- The flow was checked against the placeholder director by emitting `levelCleared` and `runOver` by hand. Replay it with T15's director.
+- The results and game-over overlays call `playSong('clear')` / `playSong('gameover')` themselves (a no-op if that sting is already playing).
+- RETRY (results, game over) and RESTART (pause) rebuild the game: fresh lives, score 0, same level.
