@@ -66,3 +66,44 @@ BRICKS.forEach((b, i) => {
 export function brickTypeOf(ch: string): number {
   return byChar.get(ch) ?? 0;
 }
+
+/**
+ * Feel numbers for the bricks module (src/game/bricks). Forces are one-shot
+ * velocity pushes in px/s (about half survives the first fluid step); dye
+ * amounts scale the brick's `dye` color.
+ */
+export const BRICK_FX = {
+  /** Sprite animation rate for the special bricks. */
+  animFps: 6,
+  /** Every destroyed brick: a dye puff and one light shove from its own cells. */
+  puffDye: 0.55,
+  puffDyeRadius: 12,
+  puffForce: 60,
+  puffForceRadius: 10,
+  /**
+   * Plasma cell: eight outward pushes on a ring plus a large bloom. The splats
+   * must not overlap much (radius well under ring * 0.4): a smooth radial field
+   * is pure compression and the solver projects all of it away.
+   */
+  cellForce: 260,
+  cellRing: 30,
+  cellForceRadius: 12,
+  cellDye: 1.1,
+  cellDyeRadius: 34,
+  cellShake: 1,
+  cellShakeDur: 0.12,
+  /** Bomb: seconds between the bomb breaking and its blast reaching the neighbours. */
+  bombFuse: 0.08,
+  bombDamage: 9,
+  bombForce: 240,
+  bombRing: 24,
+  bombForceRadius: 10,
+  /** Blast dye color (orange), already scaled. */
+  bombDye: [0.9, 0.4, 0.08],
+  bombDyeRadius: 26,
+  bombShake: 2.5,
+  bombShakeDur: 0.2,
+  bombHitstop: 0.03,
+  /** Prism: the split ball leaves at least this far off vertical (sine of the angle). */
+  prismMinSpread: 0.35,
+} as const;
