@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DRUMS,
+  FLAG_ACCENT,
+  FLAG_SLIDE,
   midiToFreq,
   noteLengths,
   noteToMidi,
+  parseChords,
   parseDrums,
+  parseNoteFlags,
   parseNotes,
   parseOrderEntry,
   rep,
@@ -47,9 +52,45 @@ describe('parseNotes', () => {
   });
 });
 
+describe('note flags', () => {
+  it('strips accent and slide suffixes from the pitch and reports them per step', () => {
+    const src = 'A2 A3! . C3~ - E3!~';
+    expect(parseNotes(src)).toEqual([45, 57, REST, 48, TIE, 52]);
+    expect(parseNoteFlags(src)).toEqual([
+      0,
+      FLAG_ACCENT,
+      0,
+      FLAG_SLIDE,
+      0,
+      FLAG_ACCENT | FLAG_SLIDE,
+    ]);
+  });
+
+  it('still rejects a bare suffix or a bad note under one', () => {
+    expect(() => parseNotes('!')).toThrow();
+    expect(() => parseNotes('H4!')).toThrow(/H4!/);
+  });
+});
+
+describe('parseChords', () => {
+  it('maps names to table indices, with rests and ties', () => {
+    expect(parseChords('Am9 - . | F#m7 Am9', ['Am9', 'F#m7'])).toEqual([0, TIE, REST, 1, 0]);
+  });
+
+  it('throws on a chord missing from the table', () => {
+    expect(() => parseChords('Am9 Dm', ['Am9'])).toThrow(/Dm/);
+  });
+});
+
 describe('parseDrums', () => {
   it('maps drum letters', () => {
     expect(parseDrums('k . s h o c t')).toEqual([0, REST, 1, 2, 3, 4, 5]);
+  });
+
+  it('adds the house kit after the chip kit, case-sensitively', () => {
+    expect(parseDrums('K p x H O r u d')).toEqual([6, 7, 8, 9, 10, 11, 12, 13]);
+    expect(DRUMS.K).not.toBe(DRUMS.k);
+    expect(DRUMS.O).not.toBe(DRUMS.o);
   });
 
   it('throws on unknown hits', () => {

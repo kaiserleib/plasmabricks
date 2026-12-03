@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { REST } from './notes';
+import { DRUMS, FLAG_ACCENT, FLAG_SLIDE, REST } from './notes';
 import {
   advanceCursor,
   compileSong,
+  FLAG_LEGATO,
   scheduleWindow,
   stepDuration,
   type SongCursor,
   type SongDef,
 } from './song';
-import { pulseCoefficients } from './waves';
+import { KICK_PARTIALS, pulseCoefficients } from './waves';
 
 const inst = { vol: 1, attack: 0, decay: 0, sustain: 1, release: 0 };
 function def(over: Partial<SongDef>): SongDef {
@@ -57,6 +58,88 @@ describe('compileSong', () => {
     const s = compileSong(def({ order: ['A', 'A+5'] }));
     expect(s.entries[1]!.transpose).toBe(5);
     expect(s.entries[1]!.pattern).toBe(s.entries[0]!.pattern);
+  });
+});
+
+describe('compileSong, house extensions', () => {
+  const stab = { ...inst, vol: 0.1 };
+
+  it('keeps old songs unchanged: no chords, no kit, no swing', () => {
+    const s = compileSong(def({}));
+    expect(s.chords).toEqual([]);
+    expect(s.kit).toBe(false);
+    expect(s.swing).toBe(0);
+    expect(s.uses).toEqual({ p1: true, p2: false, tri: true, stab: false, pad: false });
+    expect(s.entries.map((e) => e.name)).toEqual(['A', 'B']);
+    expect(s.entries[0]!.pattern.lanes).toHaveLength(1);
+    expect(s.entries[0]!.pattern.noise).toBe(s.entries[0]!.pattern.lanes[0]);
+  });
+
+  it('marks accents, slides and the note a slide comes out of', () => {
+    const s = compileSong(def({ patterns: { A: { p1: 'C4 D4~ . E4! F4~ -' } }, order: ['A'] }));
+    const p1 = s.entries[0]!.pattern.p1!;
+    expect(Array.from(p1.notes)).toEqual([60, 62, REST, 64, 65, REST]);
+    expect(Array.from(p1.flags)).toEqual([
+      FLAG_LEGATO,
+      FLAG_SLIDE,
+      0,
+      FLAG_ACCENT | FLAG_LEGATO,
+      FLAG_SLIDE,
+      0,
+    ]);
+  });
+
+  it('drops a slide that has no note to slide from', () => {
+    const s = compileSong(def({ patterns: { A: { p1: 'C4~ . D4~ .' } }, order: ['A'] }));
+    expect(Array.from(s.entries[0]!.pattern.p1!.flags)).toEqual([0, 0, 0, 0]);
+  });
+
+  it('compiles chord channels against the chord table', () => {
+    const s = compileSong(
+      def({
+        stab,
+        chords: { Am7: 'A3 C4 E4 G4', F: 'F3 A3 C4' },
+        patterns: { A: { stab: 'F - . Am7', kick: 'K . . .' } },
+        order: ['A'],
+      }),
+    );
+    expect(s.chords.map((c) => Array.from(c))).toEqual([
+      [57, 60, 64, 67],
+      [53, 57, 60],
+    ]);
+    const track = s.entries[0]!.pattern.stab!;
+    expect(Array.from(track.notes)).toEqual([1, REST, REST, 0]);
+    expect(Array.from(track.lengths)).toEqual([2, 0, 0, 1]);
+    expect(s.uses.stab).toBe(true);
+    expect(s.kit).toBe(true);
+  });
+
+  it('rejects unknown chords, oversized chords and chord notes without an instrument', () => {
+    const chords = { Am7: 'A3 C4 E4 G4' };
+    const patterns = { A: { stab: 'Am7 . . .' } };
+    expect(() =>
+      compileSong(def({ stab, chords, patterns: { A: { stab: 'Xm . . .' } }, order: ['A'] })),
+    ).toThrow(/Xm/);
+    expect(() =>
+      compileSong(def({ stab, chords: { Big: 'C4 D4 E4 F4 G4' }, patterns, order: ['A'] })),
+    ).toThrow(/Big/);
+    expect(() => compileSong(def({ chords, patterns, order: ['A'] }))).toThrow(/instrument/);
+  });
+
+  it('lets drum lanes coincide and checks their length too', () => {
+    const s = compileSong(
+      def({ patterns: { A: { kick: 'K . K .', clap: '. . p .', hat: 'x x O x' } }, order: ['A'] }),
+    );
+    const p = s.entries[0]!.pattern;
+    expect(p.noise).toBeNull();
+    expect(p.lanes.map((l) => l[2])).toEqual([DRUMS.K, DRUMS.p, DRUMS.O]);
+    expect(() =>
+      compileSong(def({ patterns: { A: { kick: 'K . K .', hat: 'x x' } }, order: ['A'] })),
+    ).toThrow(/lengths/);
+  });
+
+  it('turns swing into a per-step delay in seconds', () => {
+    expect(compileSong(def({ swing: 0.2 })).swing).toBeCloseTo(0.125 * 0.2);
   });
 });
 
@@ -117,5 +200,15 @@ describe('pulseCoefficients', () => {
     expect(c[2]).toBeCloseTo(0);
     expect(c[4]).toBeCloseTo(0);
     expect(c[1]).toBeGreaterThan(0);
+  });
+});
+
+describe('KICK_PARTIALS', () => {
+  it('is a sine with weaker overtones and no DC', () => {
+    expect(KICK_PARTIALS[0]).toBe(0);
+    expect(KICK_PARTIALS[1]).toBe(1);
+    for (let n = 2; n < KICK_PARTIALS.length; n++) {
+      expect(KICK_PARTIALS[n]).toBeLessThan(KICK_PARTIALS[n - 1]!);
+    }
   });
 });

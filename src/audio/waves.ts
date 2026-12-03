@@ -23,3 +23,18 @@ export function pulseWave(ctx: BaseAudioContext, duty: number): PeriodicWave {
   }
   return w;
 }
+
+const kicks = new WeakMap<BaseAudioContext, PeriodicWave>();
+
+/** Sine partials for the house kick: a sine with a little 2nd and 3rd harmonic so it reads on phone speakers. */
+export const KICK_PARTIALS = [0, 1, 0.28, 0.12] as const;
+
+export function kickWave(ctx: BaseAudioContext): PeriodicWave {
+  let w = kicks.get(ctx);
+  if (!w) {
+    const imag = Float32Array.from(KICK_PARTIALS);
+    w = ctx.createPeriodicWave(new Float32Array(imag.length), imag);
+    kicks.set(ctx, w);
+  }
+  return w;
+}
