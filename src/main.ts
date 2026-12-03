@@ -1,3 +1,4 @@
+import './art';
 import { installAudio, setMuted } from './audio';
 import { flags } from './debug/flags';
 import { Display } from './engine/display';
