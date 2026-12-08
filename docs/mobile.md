@@ -52,3 +52,15 @@ Toolchain on the dev Mac: Android SDK at `/opt/homebrew/share/android-commandlin
 **Accounts**
 - Play Console is the 302 Comedy organization account (Chrome profile signed in as the 302 Comedy address). Selling a paid app needs a merchant (payments) profile on it.
 - App Store Connect is under the personal Apple ID (the other Chrome profile). Selling a paid app needs the Paid Apps agreement, with tax and banking, to be active.
+
+## Ad attribution (Android only)
+
+The Android app carries Meta's SDK (`com.facebook.android:facebook-core`, in `android/app/build.gradle`) so Instagram and Facebook ads can see installs. The game logs no events of its own: the SDK reports installs, app opens and session time automatically, with the advertising ID. For Plasmabricks, an install from Play is a purchase, so the install event is the sale. iOS and the web build have no SDK, so their privacy answers are unchanged. The privacy policy (`public/privacy.html`) and the Play answers (`store/listing.md`) describe it.
+
+Google App campaigns need no code: link Play Console to the Google Ads account and Play installs are counted.
+
+**Before a release build**
+1. In Meta for Developers, create an app (type Business) for the game, add the Android platform with package name `com.comedy302.plasmabricks` and class name `com.comedy302.plasmabricks.MainActivity`, and link it to the ad account in Business Settings.
+2. Put the App ID (Settings → Basic) and Client Token (Settings → Advanced) in `android/app/src/main/res/values/strings.xml`. Both are public values that ship inside the app. A release build stops with an error while they are placeholders.
+3. Bump `versionCode`, build with `tools/release/android.sh`, and check in Meta's Events Manager that a test install shows up.
+4. Publish the updated privacy policy (merge to `main`, which deploys Pages) and update Play Data safety, the Advertising ID declaration and the description in the same release.

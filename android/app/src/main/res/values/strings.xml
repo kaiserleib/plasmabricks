@@ -4,4 +4,8 @@
     <string name="title_activity_main">Plasmabricks</string>
     <string name="package_name">com.comedy302.plasmabricks</string>
     <string name="custom_url_scheme">com.comedy302.plasmabricks</string>
+    <!-- Public values from the Meta app dashboard (Settings > Basic, Settings > Advanced).
+         Release builds refuse to run while these are placeholders. -->
+    <string name="facebook_app_id">REPLACE_WITH_META_APP_ID</string>
+    <string name="facebook_client_token">REPLACE_WITH_META_CLIENT_TOKEN</string>
 </resources>

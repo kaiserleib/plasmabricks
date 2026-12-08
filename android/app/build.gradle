@@ -54,6 +54,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // Install attribution for Meta ads (docs/mobile.md, "Ad attribution"). Core only: no login, no ads.
+    implementation "com.facebook.android:facebook-core:19.0.1"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
@@ -61,6 +63,17 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+
+// A release must not ship with the placeholder Meta ids: installs would go unattributed.
+tasks.configureEach { task ->
+    if (task.name == 'preReleaseBuild') {
+        task.doFirst {
+            if (file('src/main/res/values/strings.xml').text.contains('REPLACE_WITH_META')) {
+                throw new GradleException('Set facebook_app_id and facebook_client_token in android/app/src/main/res/values/strings.xml (docs/mobile.md, "Ad attribution").')
+            }
+        }
+    }
+}
 
 try {
     def servicesJSON = file('google-services.json')

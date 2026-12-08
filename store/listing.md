@@ -9,7 +9,7 @@ Copy for App Store Connect and the Play Console. Limits are in brackets.
 | Price | Paid up front: USD 2.99 (tier equivalents elsewhere). No in-app purchases, no ads. Free copies go out as store promo codes (see `docs/mobile.md` → "Free download codes"). |
 | Category | Games → Action, secondary Casual (the App Store has no Arcade subcategory; on Play: Arcade) |
 | Privacy policy URL | `https://kaiserleib.github.io/plasmabricks/privacy.html` |
-| Data collected | None. App Privacy: "Data Not Collected". Play Data safety: no data collected, no data shared. |
+| Data collected | iOS: none, App Privacy "Data Not Collected". Android: Meta SDK for ad install attribution, see "Play Data safety" below. |
 | Ads | No |
 | Devices | iPhone and iPad (universal; iPad rotates freely and letterboxes); Android phones, portrait |
 
@@ -47,7 +47,7 @@ THREE STARS A LEVEL
 Clear it. Beat the star score. Clear it without losing a life.
 
 NO NONSENSE
-- Pay once. No ads, no in-app purchases, no accounts, no tracking.
+- Pay once. No ads, no in-app purchases, no accounts.
 - Plays offline.
 - Portrait, one thumb, with haptics.
 - Hand-made pixel art over glowing plasma, and a hypnotic house soundtrack synthesised as you play.
@@ -62,7 +62,7 @@ Access: No account, login or setup. Launch the app and tap PLAY. Drag anywhere t
 
 Purchases: the app is paid up front. It contains no in-app purchases, subscriptions or ads, and nothing in the app links to a purchase.
 
-External services: none. The app makes no network requests. There are no analytics or third-party SDKs, no authentication and no AI services. The only link out is Settings → PRIVACY POLICY, which opens our policy page in the browser.
+External services: none in the iOS app. It makes no network requests. There are no analytics or third-party SDKs, no authentication and no AI services. The only link out is Settings → PRIVACY POLICY, which opens our policy page in the browser.
 
 Regions: the app works the same in every region.
 
@@ -76,3 +76,20 @@ Everything: none. No violence (a ball breaks bricks), no user-generated content,
 
 ## Play feature graphic (1024×500)
 `node tools/release/feature-graphic.mjs` composes `store/screenshots/feature-graphic.png` from the Android screenshots.
+
+## Play Data safety and app content (Android only, from version with ad attribution)
+
+The Android app includes Meta's SDK (facebook-core) for install attribution; the iOS app and the web build do not, so the App Store privacy answers do not change. Play Console answers:
+
+**Data safety**
+- Does the app collect or share any of the required user data types? **Yes.**
+- Is all user data encrypted in transit? **Yes.**
+- Way for users to request deletion: **No** (no accounts; the game itself keeps nothing about a person).
+- **Device or other IDs**: collected **and shared** (with Meta). Not processed ephemerally. Collection is required. Purposes: **Analytics**, **Advertising or marketing**.
+- **App activity → App interactions**: collected **and shared** (Meta's automatic install, app open and session events). Collection is required. Purposes: **Analytics**, **Advertising or marketing**.
+- Approximate location: Meta sees the IP address and may derive a rough location from it. Meta's own guidance does not map this to a Play data type; leave it unticked unless Meta's current guidance says otherwise.
+
+**App content**
+- Advertising ID: **Yes**, the app uses it. Purposes: **Analytics**, **Advertising or marketing**.
+- Ads: still **No**. The SDK shows no ads.
+- Target audience: must stay **13 and over**. An audience that includes children brings the Families policy, which does not allow sending the advertising ID from children's devices.
