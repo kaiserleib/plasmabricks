@@ -9,7 +9,7 @@ Copy for App Store Connect and the Play Console. Limits are in brackets.
 | Price | Paid up front: USD 2.99 (tier equivalents elsewhere). No in-app purchases, no ads. Free copies go out as store promo codes (see `docs/mobile.md` → "Free download codes"). |
 | Category | Games → Action, secondary Casual (the App Store has no Arcade subcategory; on Play: Arcade) |
 | Privacy policy URL | `https://kaiserleib.github.io/plasmabricks/privacy.html` |
-| Data collected | iOS: none, App Privacy "Data Not Collected". Android: Meta SDK for ad install attribution, see "Play Data safety" below. |
+| Data collected | Meta SDK on iOS and Android for ad install measurement. See "Privacy answers" below. |
 | Ads | No |
 | Devices | iPhone and iPad (universal; iPad rotates freely and letterboxes); Android phones, portrait |
 
@@ -62,7 +62,7 @@ Access: No account, login or setup. Launch the app and tap PLAY. Drag anywhere t
 
 Purchases: the app is paid up front. It contains no in-app purchases, subscriptions or ads, and nothing in the app links to a purchase.
 
-External services: none in the iOS app. It makes no network requests. There are no analytics or third-party SDKs, no authentication and no AI services. The only link out is Settings → PRIVACY POLICY, which opens our policy page in the browser.
+External services: Meta's SDK (FacebookCore), used only to measure installs from our Instagram and Facebook ads. On first launch the app shows the App Tracking Transparency prompt, and the SDK sends the advertising identifier only if the user allows it. There are no ads, no other analytics, no authentication and no AI services. The only link out is Settings → PRIVACY POLICY, which opens our policy page in the browser.
 
 Regions: the app works the same in every region.
 
@@ -77,11 +77,19 @@ Everything: none. No violence (a ball breaks bricks), no user-generated content,
 ## Play feature graphic (1024×500)
 `node tools/release/feature-graphic.mjs` composes `store/screenshots/feature-graphic.png` from the Android screenshots.
 
-## Play Data safety and app content (Android only, from version with ad attribution)
+## Privacy answers (from the version with ad attribution)
 
-The Android app includes Meta's SDK (facebook-core) for install attribution; the iOS app and the web build do not, so the App Store privacy answers do not change. Play Console answers:
+The iOS and Android apps include Meta's SDK (FacebookCore on iOS, facebook-core on Android) for ad install measurement; the web build does not. These are drafts for the store forms; whoever submits them makes the declaration.
 
-**Data safety**
+**App Store Connect → App Privacy** (replaces the earlier answers)
+- Do you or your third-party partners collect data from this app? **Yes.**
+- **Identifiers → Device ID**: collected. Used for **Third-Party Advertising** and **Analytics**. Linked to the user's identity: **No**. Used to track: **Yes** (this is the advertising identifier, sent only after the user allows tracking).
+- **Usage Data → Product Interaction**: collected. Used for **Analytics** and **Third-Party Advertising** (Meta's install, app open and session events). Linked: **No**. Used to track: **Yes**, because Meta links these events to the Device ID when the user allows tracking.
+- **Usage Data → Advertising Data**: collected (which Meta ad led to the install). Used for **Third-Party Advertising** and **Analytics**. Linked: **No**. Used to track: **Yes**.
+- Check these against Meta's current App Store privacy guidance for the SDK before submitting; Meta updates it.
+- The app now shows Apple's tracking prompt (App Tracking Transparency) once, on first launch. Apple rejects an app that tracks without it, or that shows it while the label says no tracking.
+
+**Play Console → Data safety**
 - Does the app collect or share any of the required user data types? **Yes.**
 - Is all user data encrypted in transit? **Yes.**
 - Way for users to request deletion: **No** (no accounts; the game itself keeps nothing about a person).
@@ -89,7 +97,7 @@ The Android app includes Meta's SDK (facebook-core) for install attribution; the
 - **App activity → App interactions**: collected **and shared** (Meta's automatic install, app open and session events). Collection is required. Purposes: **Analytics**, **Advertising or marketing**.
 - Approximate location: Meta sees the IP address and may derive a rough location from it. Meta's own guidance does not map this to a Play data type; leave it unticked unless Meta's current guidance says otherwise.
 
-**App content**
+**Play Console → App content**
 - Advertising ID: **Yes**, the app uses it. Purposes: **Analytics**, **Advertising or marketing**.
 - Ads: still **No**. The SDK shows no ads.
 - Target audience: must stay **13 and over**. An audience that includes children brings the Families policy, which does not allow sending the advertising ID from children's devices.

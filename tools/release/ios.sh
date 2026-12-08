@@ -8,6 +8,10 @@ set -eu
 : "${ASC_KEY_ID:?set ASC_KEY_ID}" "${ASC_ISSUER_ID:?set ASC_ISSUER_ID}"
 KEY="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
 cd "$(dirname "$0")/../.."
+if grep -q REPLACE_WITH_META ios/App/App/Info.plist; then
+  echo 'Set FacebookAppID and FacebookClientToken in ios/App/App/Info.plist (docs/mobile.md, "Ad attribution").' >&2
+  exit 1
+fi
 npm run build
 npx cap sync ios
 cd ios/App

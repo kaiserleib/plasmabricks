@@ -35,7 +35,7 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
-        <!-- Meta SDK, Android only, so Instagram and Facebook ads can be measured. The game logs no
+        <!-- Meta SDK, so Instagram and Facebook ads can be measured. The game logs no
              events of its own; the SDK reports installs, app opens and session time by itself.
              See docs/mobile.md, "Ad attribution". -->
         <meta-data android:name="com.facebook.sdk.ApplicationId" android:value="@string/facebook_app_id" />

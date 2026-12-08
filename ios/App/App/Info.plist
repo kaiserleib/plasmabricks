@@ -70,5 +70,31 @@
 	<true/>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<!-- Meta SDK, so Instagram and Facebook ads can be measured. Set the two REPLACE_WITH_META
+	     values before release (docs/mobile.md, "Ad attribution"); tools/release/ios.sh refuses
+	     to build while they are placeholders. -->
+	<key>FacebookAppID</key>
+	<string>REPLACE_WITH_META_APP_ID</string>
+	<key>FacebookClientToken</key>
+	<string>REPLACE_WITH_META_CLIENT_TOKEN</string>
+	<key>FacebookDisplayName</key>
+	<string>Plasmabricks</string>
+	<key>FacebookAutoLogAppEventsEnabled</key>
+	<true/>
+	<key>FacebookAdvertiserIDCollectionEnabled</key>
+	<true/>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Lets us see which of our ads brought you to the game.</string>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>v9wttpbfk9.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>n38lu8286q.skadnetwork</string>
+		</dict>
+	</array>
 </dict>
 </plist>
